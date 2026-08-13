@@ -85,6 +85,13 @@ export class IconSelectorPanel {
     return result;
   }
 
+  isSourceSelected(src) {
+    if (this.currentOverride === src.value) return true;
+    if (this.currentOverride) return false;
+    if (src.value === '-' && this.currentResolution.source === 'mod') return true;
+    return this.currentResolution.source === 'rpack' && this.currentResolution.packName === src.value;
+  }
+
   _findModPath() {
     const modData = this.store.modIndex.get(this.modid);
     if (!modData) return null;

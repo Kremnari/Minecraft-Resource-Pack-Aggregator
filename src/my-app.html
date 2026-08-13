@@ -1,62 +1,44 @@
 <import from="./components/project-controls">
 <import from="./components/mod-list">
-<import from="./components/rpack-list">
 <import from="./components/icon-nav">
 <import from="./components/icon-selector">
 <import from="./components/icon-selector-panel">
 
-<div class="flex flex-col h-screen w-screen overflow-hidden bg-gray-900 text-gray-100">
+<div class="app-shell">
 
-  <!-- Top bar: project controls -->
-  <div class="flex-shrink-0">
-    <project-controls></project-controls>
-  </div>
+  <project-controls></project-controls>
 
   <!-- Welcome screen when no directory is loaded -->
-  <div if.bind="!store.minecraftDirHandle"
-    class="flex-1 flex items-center justify-center">
-    <div class="text-center">
-      <h1 class="text-3xl font-bold text-gray-200 mb-3">MC Resource Pack Curator</h1>
-      <p class="text-gray-500 mb-6">Curate textures across multiple mods and resource packs.</p>
-      <p class="text-gray-600 text-sm">Use <span class="text-blue-400">Select .minecraft Folder</span> above to get started.</p>
+  <div if.bind="!store.minecraftDirHandle" class="welcome-screen">
+    <div>
+      <h1 class="welcome-title">MC Resource Pack Curator</h1>
+      <p class="welcome-subtitle">Curate textures across multiple mods and resource packs.</p>
+      <p class="welcome-hint">Use <span class="welcome-hint-highlight">Select .minecraft Folder</span> above to get started.</p>
     </div>
   </div>
 
   <!-- Main layout (three-column) -->
-  <div if.bind="store.minecraftDirHandle" class="flex flex-1 overflow-hidden min-h-0">
+  <div if.bind="store.minecraftDirHandle" class="main-layout">
 
-    <!-- Left column: Mod list -->
-    <div class="flex-shrink-0 overflow-hidden border-r border-gray-700 flex flex-col min-h-0"
-      style="width: 19vw">
-      <mod-list></mod-list>
-    </div>
+    <mod-list></mod-list>
 
     <!-- Center column: icon selector (upper) + icon nav/panel (lower) -->
-    <div class="flex flex-col overflow-hidden min-h-0" style="width: 59vw">
+    <div class="center-column">
 
       <!-- Upper: icon selector grid -->
-      <div class="flex overflow-hidden min-h-0 border-b border-gray-700" style="flex: 1 1 39vh">
-        <div class="flex-1 overflow-hidden">
-          <icon-selector></icon-selector>
-        </div>
+      <div class="center-upper">
+        <div class="center-upper-slot"></div>
       </div>
 
       <!-- Lower: folder nav + source panel -->
-      <div class="flex overflow-hidden" style="flex: 0 0 54vh">
-        <div class="flex-1 overflow-hidden border-r border-gray-700">
-          <icon-nav></icon-nav>
-        </div>
-        <div class="flex-1 overflow-hidden">
-          <icon-selector-panel></icon-selector-panel>
-        </div>
+      <div class="center-lower">
+        <icon-nav></icon-nav>
+        <icon-selector></icon-selector>
       </div>
     </div>
 
-    <!-- Right column: rPack list -->
-    <div class="flex-shrink-0 overflow-hidden border-l border-gray-700 flex flex-col min-h-0"
-      style="width: 19vw">
-      <rpack-list></rpack-list>
-    </div>
-
+    <!-- Right column: reserved, currently unused (RP sources moved to a modal) -->
+    <div class="right-column-reserved"></div>
+    <icon-selector-panel></icon-selector-panel>
   </div>
 </div>

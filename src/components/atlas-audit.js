@@ -23,6 +23,7 @@ export class AtlasAudit {
    * if.bind without hiding anything.
    */
   watchTick(tick) {
+    if (this.store.atlasPaused) return true;
     if (this.hasScanned && tick !== this._lastTick && !this.isScanning) {
       this._lastTick = tick;
       void this._runScan();

@@ -1,0 +1,153 @@
+@reference "tailwindcss";
+
+.btn-edit-rp {
+  @apply px-3 py-1.5 rounded bg-gray-600 hover:bg-gray-500 text-white;
+}
+
+.rpack-modal {
+  @apply w-[920px] max-w-[94vw] h-[80vh] text-sm;
+}
+
+.rpack-modal-body {
+  @apply flex-1 flex overflow-hidden min-h-0;
+}
+
+.rpack-column {
+  @apply w-1/2 flex flex-col overflow-hidden min-h-0;
+}
+
+.rpack-column-available {
+  @apply border-r border-gray-700;
+}
+
+.rpack-column-header {
+  @apply px-3 py-2 border-b border-gray-700 flex-shrink-0;
+}
+
+.rpack-column-header-available {
+  @apply flex items-center justify-between;
+}
+
+.btn-external-rpacks {
+  @apply px-2 py-1 rounded bg-gray-700 hover:bg-gray-600 text-gray-200 text-[11px];
+}
+
+.rpack-column-hint {
+  @apply text-xs text-gray-600 ml-1;
+}
+
+.rpack-column-body {
+  @apply flex-1 overflow-y-auto px-3 py-2 min-h-0;
+}
+
+.rpack-empty {
+  @apply text-gray-600 text-xs italic;
+}
+
+.available-pack-row {
+  @apply flex items-center gap-1 py-0.5;
+}
+
+.available-pack-name {
+  @apply flex-1 text-xs truncate text-gray-400;
+}
+
+.available-pack-name-selected {
+  @apply text-white font-semibold;
+}
+
+.pack-badge-mod {
+  @apply text-emerald-400 text-[10px];
+}
+
+.pack-badge-orphan {
+  @apply text-amber-400 text-[10px];
+}
+
+.pack-badge-pbr {
+  @apply text-purple-300 text-[10px] font-semibold;
+}
+
+.pack-badge-image {
+  @apply text-sky-300 text-[10px] font-semibold;
+}
+
+.btn-add-pack {
+  @apply text-xs text-green-500 hover:text-green-400 flex-shrink-0;
+}
+
+.ordered-pack-list {
+  @apply space-y-1;
+}
+
+.ordered-pack-row {
+  @apply flex items-center gap-1 rounded px-2 py-1 text-xs bg-gray-700/50 border border-gray-600/40 cursor-grab hover:bg-gray-700;
+}
+
+.ordered-pack-row-output {
+  @apply bg-blue-900/30 border-blue-700/40 cursor-default;
+}
+
+.drag-handle {
+  @apply text-gray-500 mr-0.5;
+}
+
+.ordered-pack-name {
+  @apply flex-1 truncate text-gray-200;
+}
+
+.ordered-pack-name-output {
+  @apply text-blue-300 font-medium;
+}
+
+.ordered-pack-name-selected {
+  @apply text-white font-semibold;
+}
+
+.pack-priority {
+  @apply text-gray-500 text-[10px];
+}
+
+.pack-output-tag {
+  @apply text-blue-400 text-[10px] ml-1;
+}
+
+.btn-pack-remap {
+  @apply text-gray-500 hover:text-gray-300 ml-1 text-[10px];
+}
+
+.btn-pack-remove {
+  @apply text-gray-500 hover:text-red-400 ml-0.5;
+}
+
+.remap-editor {
+  @apply mt-2 bg-gray-800 border border-gray-600 rounded p-2;
+}
+
+.remap-editor-title {
+  @apply text-xs font-medium text-gray-300 mb-1;
+}
+
+.remap-row {
+  @apply flex items-center gap-1 text-xs mb-1;
+}
+
+.remap-path {
+  @apply text-gray-400 truncate flex-1;
+}
+
+.remap-path-to {
+  @apply text-gray-300 truncate flex-1;
+}
+
+.remap-arrow {
+  @apply text-gray-600;
+}
+
+.btn-remap-remove {
+  @apply text-red-500 hover:text-red-400 ml-1;
+}
+
+.btn-remap-add {
+  @apply mt-1 text-xs text-blue-400 hover:text-blue-300;
+}

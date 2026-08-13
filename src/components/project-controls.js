@@ -78,23 +78,6 @@ export class ProjectControls {
     }
   }
 
-  async addExternalRPackDir() {
-    try {
-      const handle = await this._fs.pickDirectory('external-rpack', 'read');
-      this.store.externalRPackHandles = [...this.store.externalRPackHandles, handle];
-      if (!this.store.project.external_rpack_dirs.includes(handle.name)) {
-        this.store.project.external_rpack_dirs = [...this.store.project.external_rpack_dirs, handle.name];
-      }
-      if (this.store.resourcepacksHandle) {
-        const ext = await this._rpackLoader.scanRPackDir(handle);
-        for (const [k, v] of ext) this.store.rpackIndex.set(k, v);
-        this.store.markDirty();
-      }
-    } catch (e) {
-      if (e.name !== 'AbortError') console.error('Failed to add external rPack dir:', e);
-    }
-  }
-
   async loadVanillaJar() {
     if (!this.store.minecraftDirHandle) return;
     try {

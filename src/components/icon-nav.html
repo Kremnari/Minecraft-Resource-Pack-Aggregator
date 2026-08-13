@@ -1,37 +1,35 @@
-<div class="flex flex-col h-full">
-  <div class="px-3 py-2 border-b border-gray-700">
-    <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Assets</h2>
-    <div if.bind="store.selectedModId" class="text-[10px] text-gray-500 mt-1 leading-tight break-all" title="${currentFolderPath}">
+<div class="icon-nav-root">
+  <div class="icon-nav-header">
+    <h2 class="panel-title">Assets</h2>
+    <div if.bind="store.selectedModId" class="icon-nav-path" title="${currentFolderPath}">
       ${currentFolderPath}
     </div>
   </div>
 
-  <div if.bind="!store.selectedModId"
-    class="flex-1 flex items-center justify-center text-gray-600 text-xs text-center px-2">
+  <div if.bind="!store.selectedModId" class="nav-empty">
     Select a mod
   </div>
 
-  <div if.bind="store.selectedModId" class="flex-1 overflow-y-auto p-2">
-    <div class="grid gap-2" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+  <div if.bind="store.selectedModId" class="nav-body">
+    <div class="nav-grid">
       <button if.bind="canGoUp"
-        class="flex flex-col items-center justify-center rounded border border-gray-600 bg-gray-800/60 hover:border-gray-500 p-2 min-h-16"
+        class="nav-tile nav-tile-up"
         click.trigger="goUp()"
         title="Go up">
-        <span class="text-xl leading-none">↩</span>
-        <span class="text-[10px] text-gray-400 truncate w-full text-center">..</span>
+        <span class="nav-tile-icon">↩</span>
+        <span class="nav-tile-label-up">..</span>
       </button>
 
       <button repeat.for="folder of childFolders"
-        class="flex flex-col items-center justify-center rounded border border-gray-700 bg-gray-800/60 hover:border-blue-500 hover:bg-blue-900/20 p-2 min-h-16"
+        class="nav-tile nav-tile-folder"
         click.trigger="enterFolder(folder.path)"
         title="${folder.path}">
-        <span class="text-xs leading-none text-blue-300 font-semibold">${folder.label}</span>
-        <span class="text-[10px] text-gray-500 mt-1">${folder.imageCount}</span>
+        <span class="nav-tile-label-folder">${folder.label}</span>
+        <span class="nav-tile-count">${folder.imageCount}</span>
       </button>
     </div>
 
-    <div if.bind="childFolders.length === 0"
-      class="text-[11px] text-gray-600 text-center py-3">
+    <div if.bind="childFolders.length === 0" class="nav-no-subfolders">
       No subfolders
     </div>
   </div>

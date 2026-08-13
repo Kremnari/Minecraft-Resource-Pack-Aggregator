@@ -1,0 +1,115 @@
+@reference "tailwindcss";
+
+.panel-root {
+  @apply flex flex-col h-full border-l border-gray-700;
+}
+
+.panel-header {
+  @apply flex items-center justify-between px-3 py-2 border-b border-gray-700 flex-shrink-0;
+}
+
+.panel-header-title {
+  @apply text-sm font-medium text-gray-200 truncate;
+}
+
+.panel-close-btn {
+  @apply text-gray-500 hover:text-gray-300 ml-2 text-lg leading-none;
+}
+
+.panel-empty {
+  @apply flex-1 flex items-center justify-center text-gray-600 text-sm;
+}
+
+.status-block {
+  @apply px-3 py-2 border-b border-gray-700 flex-shrink-0 text-xs;
+}
+
+.status-label {
+  @apply text-gray-500;
+}
+
+.status-value {
+  @apply text-gray-200 font-medium;
+}
+
+.status-actions {
+  @apply flex items-center gap-2 mt-2;
+}
+
+.btn-clipboard {
+  @apply px-2 py-1 rounded bg-gray-700 hover:bg-gray-600 text-gray-200 text-[11px];
+}
+
+.status-message {
+  @apply text-[10px] text-gray-500 mt-2;
+}
+
+.sources-area {
+  @apply flex-1 overflow-y-auto px-3 py-2;
+}
+
+.sources-label {
+  @apply text-xs text-gray-500 mb-2;
+}
+
+.sources-list {
+  @apply space-y-2;
+}
+
+.source-row {
+  @apply rounded border cursor-pointer transition-colors p-2 border-gray-700 bg-gray-800/60 hover:border-gray-500;
+}
+
+.source-row-selected {
+  @apply border-blue-500 bg-blue-900/30;
+}
+
+.source-row-inner {
+  @apply flex items-center gap-2;
+}
+
+.source-thumb {
+  @apply w-10 h-10 flex-shrink-0 bg-gray-900 rounded flex items-center justify-center;
+}
+
+.source-thumb-img {
+  @apply w-10 h-10 object-contain;
+
+  image-rendering: pixelated;
+}
+
+.source-thumb-placeholder {
+  @apply text-gray-700 text-[10px];
+}
+
+.source-info {
+  @apply flex-1 min-w-0;
+}
+
+.source-label-row {
+  @apply text-xs font-medium text-gray-200 truncate flex items-center gap-1;
+}
+
+.source-label-text {
+  @apply truncate;
+}
+
+.source-pbr-badge {
+  @apply flex-shrink-0 px-1 rounded bg-purple-800 text-purple-100 text-[9px] font-semibold;
+}
+
+.source-path {
+  @apply text-[10px] text-gray-500 truncate;
+}
+
+.dropzone-wrap {
+  @apply flex-shrink-0 px-3 pb-3;
+}
+
+.dropzone {
+  @apply border-2 border-dashed rounded p-3 text-center text-xs transition-colors border-gray-600 text-gray-500 hover:border-gray-400;
+}
+
+.dropzone-active {
+  @apply border-blue-400 bg-blue-900/20 text-blue-300;
+}

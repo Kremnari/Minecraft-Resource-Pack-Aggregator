@@ -1,29 +1,27 @@
-<div class="flex flex-col h-full min-h-0">
-  <div class="px-3 py-2 border-b border-gray-700">
-    <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Mods</h2>
+<div class="mod-list-root">
+  <div class="mod-list-header">
+    <h2 class="panel-title">Mods</h2>
   </div>
 
-  <div if.bind="!store.minecraftDirHandle" class="flex-1 flex items-center justify-center text-gray-600 text-xs text-center px-3">
+  <div if.bind="!store.minecraftDirHandle" class="empty-state">
     No folder loaded
   </div>
 
-  <div if.bind="store.minecraftDirHandle && modStats.length === 0"
-    class="flex-1 flex items-center justify-center text-gray-600 text-xs text-center px-3">
+  <div if.bind="store.minecraftDirHandle && modStats.length === 0" class="empty-state">
     No mods found in /mods/
   </div>
 
-  <div class="flex-1 min-h-0 overflow-y-auto">
+  <div class="mod-scroll">
     <button
       repeat.for="mod of modStats"
       click.trigger="selectMod(mod.modid)"
       title="${mod.jarName ?? mod.modid}"
-      class="w-full text-left px-3 py-2 border-b border-gray-800 hover:bg-gray-750 transition-colors
-        ${store.selectedModId === mod.modid ? 'bg-blue-900/40 border-l-2 border-l-blue-500' : 'border-l-2 border-l-transparent'}">
-      <div class="text-sm font-medium text-gray-200 truncate">${mod.modid}</div>
-      <div class="flex items-center gap-2 mt-0.5">
-        <span class="text-xs text-gray-500">${mod.resolved}/${mod.total}</span>
-        <span if.bind="mod.unresolved > 0" class="text-xs text-yellow-500">${mod.unresolved} unresolved</span>
-        <span if.bind="mod.userSupplied > 0" class="text-xs text-purple-400">${mod.userSupplied} custom</span>
+      class="mod-item ${store.selectedModId === mod.modid ? 'mod-item-selected' : ''}">
+      <div class="mod-item-name">${mod.modid}</div>
+      <div class="mod-item-stats">
+        <span class="mod-stat">${mod.resolved}/${mod.total}</span>
+        <span if.bind="mod.unresolved > 0" class="mod-stat-unresolved">${mod.unresolved} unresolved</span>
+        <span if.bind="mod.userSupplied > 0" class="mod-stat-custom">${mod.userSupplied} custom</span>
       </div>
     </button>
   </div>

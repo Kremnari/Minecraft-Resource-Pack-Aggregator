@@ -1,19 +1,46 @@
 import { resolve } from 'aurelia';
 import { ProjectStore } from '../services/project-store';
+import { FileSystemService } from '../services/file-system';
+import { RPackLoaderService } from '../services/rpack-loader';
 
 export class RpackList {
-  store = resolve(ProjectStore);
+  store        = resolve(ProjectStore);
+  _fs          = resolve(FileSystemService);
+  _rpackLoader = resolve(RPackLoaderService);
 
   // Drag-to-reorder state
   _dragIndex = null;
 
-  // ── Resizable ordered-list panel ────────────────────────────────────
-  orderedListHeight = 220;  // px
-  _resizing = false;
-  _resizeStartY = 0;
-  _resizeStartHeight = 0;
-  _onResizeMove = null;
-  _onResizeUp = null;
+  // ── Modal ────────────────────────────────────────────────────────────
+  modalOpen = false;
+
+  openModal() {
+    this.modalOpen = true;
+    this.store.atlasPaused = true;
+  }
+
+  closeModal() {
+    this.modalOpen = false;
+    this.store.atlasPaused = false;
+    this.store.bumpAtlasTick();
+  }
+
+  async addExternalRPackDir() {
+    try {
+      const handle = await this._fs.pickDirectory('external-rpack', 'read');
+      this.store.externalRPackHandles = [...this.store.externalRPackHandles, handle];
+      if (!this.store.project.external_rpack_dirs.includes(handle.name)) {
+        this.store.project.external_rpack_dirs = [...this.store.project.external_rpack_dirs, handle.name];
+      }
+      if (this.store.resourcepacksHandle) {
+        const ext = await this._rpackLoader.scanRPackDir(handle);
+        for (const [k, v] of ext) this.store.rpackIndex.set(k, v);
+        this.store.markDirty();
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') console.error('Failed to add external rPack dir:', e);
+    }
+  }
 
   get orderedPacks() {
     return this.store.project.rpack_order.map((name, i) => ({
@@ -182,40 +209,5 @@ export class RpackList {
 
   removeRemap(packName, fromPath) {
     this.store.setPathRemap(packName, fromPath, null);
-  }
-
-  // ── Resizable divider ────────────────────────────────────────────────
-
-  startResize(event) {
-    event.preventDefault();
-    this._resizing = true;
-    this._resizeStartY = event.clientY;
-    this._resizeStartHeight = this.orderedListHeight;
-
-    this._onResizeMove = (e) => {
-      if (!this._resizing) return;
-      const delta = e.clientY - this._resizeStartY;
-      const next = this._resizeStartHeight + delta;
-      const max = Math.max(120, window.innerHeight - 200);
-      this.orderedListHeight = Math.max(80, Math.min(next, max));
-    };
-    this._onResizeUp = () => {
-      this._resizing = false;
-      window.removeEventListener('mousemove', this._onResizeMove);
-      window.removeEventListener('mouseup', this._onResizeUp);
-      this._onResizeMove = null;
-      this._onResizeUp = null;
-    };
-
-    window.addEventListener('mousemove', this._onResizeMove);
-    window.addEventListener('mouseup', this._onResizeUp);
-  }
-
-  detached() {
-    if (this._onResizeMove) window.removeEventListener('mousemove', this._onResizeMove);
-    if (this._onResizeUp) window.removeEventListener('mouseup', this._onResizeUp);
-    this._onResizeMove = null;
-    this._onResizeUp = null;
-    this._resizing = false;
   }
 }

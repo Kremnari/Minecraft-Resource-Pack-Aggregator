@@ -49,6 +49,11 @@ export class ProjectStore {
   // to know when to re-run their (mostly cached, cheap) recompute.
   atlasTick = 0;
 
+  // While true, atlas-audit suppresses its tick-triggered background
+  // rescans (e.g. while the RP sources modal is open and reorders/adds
+  // are firing markDirty() repeatedly) — the modal forces one recalc on close.
+  atlasPaused = false;
+
   _fs          = resolve(FileSystemService);
   _packBuilder = resolve(PackBuilderService);
 

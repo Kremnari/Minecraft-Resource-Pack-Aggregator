@@ -1,0 +1,41 @@
+@reference "tailwindcss";
+
+.mod-list-root {
+  @apply flex flex-col h-full min-h-0;
+}
+
+.mod-list-header {
+  @apply px-3 py-2 border-b border-gray-700;
+}
+
+.mod-scroll {
+  @apply flex-1 min-h-0 overflow-y-auto;
+}
+
+.mod-item {
+  @apply w-full text-left px-3 py-2 border-b border-gray-800 transition-colors border-l-2 border-l-transparent;
+}
+
+.mod-item-selected {
+  @apply bg-blue-900/40 border-l-blue-500;
+}
+
+.mod-item-name {
+  @apply text-sm font-medium text-gray-200 truncate;
+}
+
+.mod-item-stats {
+  @apply flex items-center gap-2 mt-0.5;
+}
+
+.mod-stat {
+  @apply text-xs text-gray-500;
+}
+
+.mod-stat-unresolved {
+  @apply text-xs text-yellow-500;
+}
+
+.mod-stat-custom {
+  @apply text-xs text-purple-400;
+}

@@ -1,0 +1,57 @@
+@reference "tailwindcss";
+
+.selector-root {
+  @apply flex h-full;
+}
+
+.selector-grid-area {
+  @apply flex-1 overflow-y-auto p-2;
+}
+
+.grid-empty {
+  @apply flex items-center justify-center h-full text-gray-600 text-sm;
+}
+
+.icon-grid {
+  @apply grid gap-2;
+
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+}
+
+.icon-tile {
+  @apply relative flex flex-col items-center cursor-pointer rounded border transition-colors p-1;
+}
+
+.icon-tile-selected {
+  @apply border-blue-500 bg-blue-900/30;
+}
+
+.icon-tile-unselected {
+  @apply border-gray-700 bg-gray-800/60 hover:border-gray-500 hover:bg-gray-700/60;
+}
+
+.icon-preview-box {
+  @apply w-12 h-12 flex items-center justify-center bg-gray-900/60 rounded mb-1;
+}
+
+.icon-preview-img {
+  @apply w-12 h-12 object-contain;
+
+  image-rendering: pixelated;
+}
+
+.icon-preview-loading {
+  @apply text-gray-700 text-xs text-center leading-tight;
+}
+
+.icon-tile-name {
+  @apply text-[10px] text-gray-400 truncate w-full text-center leading-tight;
+}
+
+.icon-state-badge {
+  @apply absolute top-0.5 right-0.5 text-[9px] px-1 rounded leading-tight;
+}
+
+.icon-pbr-badge {
+  @apply absolute top-0.5 left-0.5 text-[9px] px-1 rounded leading-tight bg-purple-800 text-purple-100;
+}

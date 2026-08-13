@@ -1,84 +1,105 @@
-<div class="flex flex-col h-full">
-  <div class="px-3 py-2 border-b border-gray-700">
-    <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Resource Packs</h2>
-    <p class="text-xs text-gray-600 mt-0.5">Last = highest priority</p>
-  </div>
+<span if.bind="store.minecraftDirHandle" class="inline-block">
 
-  <!-- Ordered packs (drag to reorder) -->
-  <div class="px-3 py-2 flex flex-col flex-shrink-0" style="height: ${orderedListHeight}px">
-    <div class="text-xs text-gray-500 mb-1 flex-shrink-0">In project (drag to reorder):</div>
+  <button click.trigger="openModal()" class="btn-edit-rp">
+    Edit RP srcs
+  </button>
 
-    <div if.bind="orderedPacks.length === 0" class="text-gray-600 text-xs italic flex-shrink-0">None added</div>
+  <!-- Modal -->
+  <div if.bind="modalOpen" class="modal-backdrop" click.trigger="closeModal()">
+    <div class="modal-panel rpack-modal" click.trigger="$event.stopPropagation()">
 
-    <ul class="space-y-1 overflow-y-auto flex-1 min-h-0">
-      <li repeat.for="pack of orderedPacks"
-        draggable="${pack.isOutput ? 'false' : 'true'}"
-        dragstart.trigger="dragStart($event, $index)"
-        dragover.trigger="dragOver($event, $index)"
-        drop.trigger="drop($event, $index)"
-        dragend.trigger="dragEnd()"
-        class="flex items-center gap-1 rounded px-2 py-1 text-xs
-          ${pack.isOutput ? 'bg-blue-900/30 border border-blue-700/40 cursor-default' : 'bg-gray-700/50 border border-gray-600/40 cursor-grab hover:bg-gray-700'}">
-
-        <span if.bind="!pack.isOutput" class="text-gray-500 mr-0.5">⠿</span>
-        <span class="flex-1 truncate ${pack.isOutput ? 'text-blue-300 font-medium' : pack.hasSelectedImage ? 'text-white font-semibold' : 'text-gray-200'}"
-          title="${pack.name}">${pack.name}</span>
-        <span if.bind="pack.hasSelectedMod" class="text-emerald-400 text-[10px]" title="Contains assets for selected mod">mod</span>
-        <span if.bind="pack.hasOrphanedPaths" class="text-amber-400 text-[10px]" title="Has item/block paths for this mod that don't match any current mod texture path — may need a path remap">⚠ orphan</span>
-        <span if.bind="pack.hasPBR" class="text-purple-300 text-[10px] font-semibold" title="Has LabPBR normal (_n) / specular (_s) maps for this mod">PBR</span>
-        <span if.bind="pack.hasSelectedImage" class="text-sky-300 text-[10px] font-semibold" title="Contains selected image">img</span>
-        <span class="text-gray-500 text-[10px]">#${pack.priority}</span>
-        <span if.bind="pack.isOutput" class="text-blue-400 text-[10px] ml-1">[output]</span>
-
-        <template if.bind="!pack.isOutput">
-          <button click.trigger="toggleRemaps(pack.name)"
-            class="text-gray-500 hover:text-gray-300 ml-1 text-[10px]" title="Path remaps">
-            🗺
-          </button>
-          <button click.trigger="removeFromOrder(pack.name)"
-            class="text-gray-500 hover:text-red-400 ml-0.5" title="Remove from order">
-            ✕
-          </button>
-        </template>
-      </li>
-    </ul>
-
-    <!-- Remap editor -->
-    <div if.bind="expandedPack" class="mt-2 bg-gray-800 border border-gray-600 rounded p-2 flex-shrink-0 overflow-y-auto" style="max-height: 40%">
-      <div class="text-xs font-medium text-gray-300 mb-1">Path remaps — ${expandedPack}</div>
-      <div repeat.for="remap of getRemaps(expandedPack)"
-        class="flex items-center gap-1 text-xs mb-1">
-        <span class="text-gray-400 truncate flex-1" title="${remap.from}">${remap.from}</span>
-        <span class="text-gray-600">→</span>
-        <span class="text-gray-300 truncate flex-1" title="${remap.to}">${remap.to}</span>
-        <button click.trigger="removeRemap(expandedPack, remap.from)"
-          class="text-red-500 hover:text-red-400 ml-1">✕</button>
+      <div class="modal-header">
+        <div>
+          <span class="modal-title">Resource Pack Sources</span>
+          <span class="modal-subtitle">Last in project = highest priority</span>
+        </div>
+        <button click.trigger="closeModal()" class="modal-close-btn">✕</button>
       </div>
-      <div if.bind="getRemaps(expandedPack).length === 0" class="text-gray-600 italic text-xs">No remaps</div>
-      <button click.trigger="addRemap(expandedPack)"
-        class="mt-1 text-xs text-blue-400 hover:text-blue-300">+ Add remap</button>
+
+      <div class="rpack-modal-body">
+
+        <!-- Left: Available -->
+        <div class="rpack-column rpack-column-available">
+          <div class="rpack-column-header rpack-column-header-available">
+            <span class="panel-title">Available</span>
+            <button click.trigger="addExternalRPackDir()" class="btn-external-rpacks">
+              + External RPacks
+            </button>
+          </div>
+          <div class="rpack-column-body">
+            <div if.bind="availablePacks.length === 0" class="rpack-empty">None</div>
+            <div repeat.for="pack of availablePacks" class="available-pack-row">
+              <span class="available-pack-name ${pack.hasSelectedImage ? 'available-pack-name-selected' : ''}"
+                title="${pack.name}">${pack.name}</span>
+              <span if.bind="pack.hasSelectedMod" class="pack-badge-mod" title="Contains assets for selected mod">mod</span>
+              <span if.bind="pack.hasOrphanedPaths" class="pack-badge-orphan" title="Has item/block paths for this mod that don't match any current mod texture path — may need a path remap">⚠ orphan</span>
+              <span if.bind="pack.hasPBR" class="pack-badge-pbr" title="Has LabPBR normal (_n) / specular (_s) maps for this mod">PBR</span>
+              <span if.bind="pack.hasSelectedImage" class="pack-badge-image" title="Contains selected image">img</span>
+              <button click.trigger="addToOrder(pack.name)" class="btn-add-pack">+ Add</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Included / order -->
+        <div class="rpack-column">
+          <div class="rpack-column-header">
+            <span class="panel-title">In project</span>
+            <span class="rpack-column-hint">(drag to reorder)</span>
+          </div>
+          <div class="rpack-column-body">
+            <div if.bind="orderedPacks.length === 0" class="rpack-empty">None added</div>
+
+            <ul class="ordered-pack-list">
+              <li repeat.for="pack of orderedPacks"
+                draggable="${pack.isOutput ? 'false' : 'true'}"
+                dragstart.trigger="dragStart($event, $index)"
+                dragover.trigger="dragOver($event)"
+                drop.trigger="drop($event, $index)"
+                dragend.trigger="dragEnd()"
+                class="ordered-pack-row ${pack.isOutput ? 'ordered-pack-row-output' : ''}">
+
+                <span if.bind="!pack.isOutput" class="drag-handle">⠿</span>
+                <span class="ordered-pack-name ${pack.isOutput ? 'ordered-pack-name-output' : pack.hasSelectedImage ? 'ordered-pack-name-selected' : ''}"
+                  title="${pack.name}">${pack.name}</span>
+                <span if.bind="pack.hasSelectedMod" class="pack-badge-mod" title="Contains assets for selected mod">mod</span>
+                <span if.bind="pack.hasOrphanedPaths" class="pack-badge-orphan" title="Has item/block paths for this mod that don't match any current mod texture path — may need a path remap">⚠ orphan</span>
+                <span if.bind="pack.hasPBR" class="pack-badge-pbr" title="Has LabPBR normal (_n) / specular (_s) maps for this mod">PBR</span>
+                <span if.bind="pack.hasSelectedImage" class="pack-badge-image" title="Contains selected image">img</span>
+                <span class="pack-priority">#${pack.priority}</span>
+                <span if.bind="pack.isOutput" class="pack-output-tag">[output]</span>
+
+                <template if.bind="!pack.isOutput">
+                  <button click.trigger="toggleRemaps(pack.name)" class="btn-pack-remap" title="Path remaps">
+                    🗺
+                  </button>
+                  <button click.trigger="removeFromOrder(pack.name)" class="btn-pack-remove" title="Remove from order">
+                    ✕
+                  </button>
+                </template>
+              </li>
+            </ul>
+
+            <!-- Remap editor -->
+            <div if.bind="expandedPack" class="remap-editor">
+              <div class="remap-editor-title">Path remaps — ${expandedPack}</div>
+              <div repeat.for="remap of getRemaps(expandedPack)" class="remap-row">
+                <span class="remap-path" title="${remap.from}">${remap.from}</span>
+                <span class="remap-arrow">→</span>
+                <span class="remap-path-to" title="${remap.to}">${remap.to}</span>
+                <button click.trigger="removeRemap(expandedPack, remap.from)" class="btn-remap-remove">✕</button>
+              </div>
+              <div if.bind="getRemaps(expandedPack).length === 0" class="rpack-empty">No remaps</div>
+              <button click.trigger="addRemap(expandedPack)" class="btn-remap-add">+ Add remap</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-end">
+        <button click.trigger="closeModal()" class="btn-modal-action">
+          Done
+        </button>
+      </div>
     </div>
   </div>
-
-  <!-- Draggable divider between the ordered list and the available list -->
-  <div class="h-1.5 flex-shrink-0 cursor-row-resize bg-gray-700 hover:bg-blue-600 active:bg-blue-500 border-y border-gray-800"
-    mousedown.trigger="startResize($event)"
-    title="Drag to resize"></div>
-
-  <!-- Available packs (not yet in order) -->
-  <div class="flex-1 overflow-y-auto px-3 py-2 min-h-0">
-    <div class="text-xs text-gray-500 mb-1">Available (not added):</div>
-    <div if.bind="availablePacks.length === 0" class="text-gray-600 text-xs italic">None</div>
-    <div repeat.for="pack of availablePacks"
-      class="flex items-center gap-1 py-0.5">
-      <span class="flex-1 text-xs truncate ${pack.hasSelectedImage ? 'text-white font-semibold' : 'text-gray-400'}"
-        title="${pack.name}">${pack.name}</span>
-      <span if.bind="pack.hasSelectedMod" class="text-emerald-400 text-[10px]" title="Contains assets for selected mod">mod</span>
-      <span if.bind="pack.hasOrphanedPaths" class="text-amber-400 text-[10px]" title="Has item/block paths for this mod that don't match any current mod texture path — may need a path remap">⚠ orphan</span>
-      <span if.bind="pack.hasPBR" class="text-purple-300 text-[10px] font-semibold" title="Has LabPBR normal (_n) / specular (_s) maps for this mod">PBR</span>
-      <span if.bind="pack.hasSelectedImage" class="text-sky-300 text-[10px] font-semibold" title="Contains selected image">img</span>
-      <button click.trigger="addToOrder(pack.name)"
-        class="text-xs text-green-500 hover:text-green-400 flex-shrink-0">+ Add</button>
-    </div>
-  </div>
-</div>
+</span>
