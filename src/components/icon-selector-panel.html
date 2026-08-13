@@ -1,0 +1,114 @@
+<div class="flex flex-col h-full bg-gray-850 border-l border-gray-700">
+  <!-- Header -->
+  <div class="flex items-center justify-between px-3 py-2 border-b border-gray-700 flex-shrink-0">
+    <span class="text-sm font-medium text-gray-200 truncate" title="${key ?? 'Icon details'}">${key ?? 'Icon details'}</span>
+    <button if.bind="key" click.trigger="close()" class="text-gray-500 hover:text-gray-300 ml-2 text-lg leading-none">✕</button>
+  </div>
+
+  <div if.bind="!key" class="flex-1 flex items-center justify-center text-gray-600 text-sm">
+    Waiting for icon selection
+  </div>
+
+  <template if.bind="key">
+    <!-- Current resolution status -->
+    <div class="px-3 py-2 border-b border-gray-700 flex-shrink-0 text-xs">
+      <span class="text-gray-500">Current source: </span>
+      <span class="text-gray-200 font-medium">
+        ${currentOverride === '!' ? 'User-supplied' :
+          currentOverride === '-' ? 'Mod JAR (explicit)' :
+          currentOverride ? currentOverride :
+          currentResolution.source === 'rpack' ? currentResolution.packName + ' (auto)' :
+          'Mod JAR (fallback)'}
+      </span>
+
+      <div class="flex items-center gap-2 mt-2">
+        <button click.trigger="copySelectedToClipboard()"
+          class="px-2 py-1 rounded bg-gray-700 hover:bg-gray-600 text-gray-200 text-[11px]">
+          Copy Image
+        </button>
+        <button click.trigger="pasteFromClipboard()"
+          class="px-2 py-1 rounded bg-gray-700 hover:bg-gray-600 text-gray-200 text-[11px]">
+          Paste Image
+        </button>
+      </div>
+
+      <div if.bind="clipboardMessage" class="text-[10px] text-gray-500 mt-2">
+        ${clipboardMessage}
+      </div>
+    </div>
+
+    <!-- Source comparison grid -->
+    <div class="flex-1 overflow-y-auto px-3 py-2">
+      <div class="text-xs text-gray-500 mb-2">Available sources:</div>
+
+      <div class="space-y-2">
+        <div repeat.for="src of sources"
+          class="rounded border cursor-pointer transition-colors p-2
+            ${(currentOverride === src.value ||
+               (!currentOverride && src.value === '-' && currentResolution.source === 'mod') ||
+               (currentResolution.source === 'rpack' && !currentOverride && currentResolution.packName === src.value))
+              ? 'border-blue-500 bg-blue-900/30'
+              : 'border-gray-700 bg-gray-800/60 hover:border-gray-500'}"
+          click.trigger="selectSource(src.value)"
+          mouseenter.trigger="hoverEnter(src, $event)"
+          mouseleave.trigger="hoverLeave()">
+
+          <div class="flex items-center gap-2">
+            <!-- Preview thumbnail -->
+            <div class="w-10 h-10 flex-shrink-0 bg-gray-900 rounded flex items-center justify-center">
+              <img if.bind="getPreviewUrl(src.label, _previewTick)"
+                src.bind="getPreviewUrl(src.label, _previewTick)"
+                class="w-10 h-10 object-contain"
+                style="image-rendering: pixelated"
+                alt="${src.label}">
+              <span if.bind="!getPreviewUrl(src.label, _previewTick)" class="text-gray-700 text-[10px]">
+                ${src.type === 'user' ? 'drop' : '…'}
+              </span>
+            </div>
+
+            <!-- Label -->
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-medium text-gray-200 truncate flex items-center gap-1">
+                <span class="truncate">${src.label}</span>
+                <span if.bind="src.pbr && (src.pbr.n || src.pbr.s)"
+                  class="flex-shrink-0 px-1 rounded bg-purple-800 text-purple-100 text-[9px] font-semibold"
+                  title="LabPBR maps present: ${src.pbr.n ? 'normal (_n)' : ''}${src.pbr.n && src.pbr.s ? ' + ' : ''}${src.pbr.s ? 'specular (_s)' : ''}">
+                  ${src.pbr.n && src.pbr.s ? 'PBR' : src.pbr.n ? 'N' : 'S'}
+                </span>
+              </div>
+              <div class="text-[10px] text-gray-500 truncate" title="${src.path ?? ''}">${src.path ?? ''}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drop zone for user texture -->
+    <div class="flex-shrink-0 px-3 pb-3">
+      <div
+        class="border-2 border-dashed rounded p-3 text-center text-xs transition-colors
+          ${isDragOver ? 'border-blue-400 bg-blue-900/20 text-blue-300' : 'border-gray-600 text-gray-500 hover:border-gray-400'}"
+        dragover.trigger="dropZoneDragover($event)"
+        dragleave.trigger="dropZoneDragleave()"
+        drop.trigger="dropZoneDrop($event)">
+        Drop a .png here to use as custom texture
+      </div>
+    </div>
+
+    <!-- Hover preview popup -->
+    <div if.bind="hoveredLabel"
+      class="fixed z-50 bg-gray-900 border border-gray-600 rounded-lg shadow-xl p-3 pointer-events-none flex flex-col items-center"
+      style="left: ${hoverX}px; top: ${hoverY}px; max-width: 92vw; max-height: 92vh;">
+      <div class="text-xs font-semibold text-gray-100 truncate max-w-full" title="${itemname}">${itemname}</div>
+      <div class="text-[10px] text-gray-400 mb-2 truncate max-w-full">${hoveredLabel}</div>
+      <div class="flex items-center justify-center bg-gray-950 rounded flex-shrink-0"
+        style.bind="getHoverPreviewBoxStyle(hoveredLabel, _imgDimsTick)">
+        <img src.bind="getPreviewUrl(hoveredLabel, _previewTick)"
+          load.trigger="onHoverImgLoad($event, hoveredLabel)"
+          style="width: 100%; height: 100%; image-rendering: pixelated;"
+          alt="${hoveredLabel}">
+      </div>
+      <div class="text-[10px] text-gray-500 mt-2">${getHoverPreviewSizeLabel(hoveredLabel, _imgDimsTick)}</div>
+    </div>
+  </template>
+</div>

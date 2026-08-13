@@ -1,0 +1,91 @@
+<span if.bind="store.outputPackHandle && watchTick(store.atlasTick)" class="flex items-center gap-1.5 ml-2">
+
+  <button if.bind="!hasScanned"
+    click.trigger="scanNow()"
+    disabled.bind="isScanning"
+    class="px-2 py-1 rounded bg-gray-700 hover:bg-gray-600 text-gray-200 text-xs disabled:opacity-50">
+    ${isScanning ? 'Scanning…' : '📊 Scan Atlas'}
+  </button>
+
+  <template if.bind="hasScanned && result">
+    <button click.trigger="openModal()"
+      class="px-2 py-1 rounded text-[11px] font-medium ${pctClass(result.blocks.pct)}"
+      title="Blocks atlas usage — click for details">
+      Blocks ${formatPct(result.blocks.pct)} · ${tierLabel(result.blocks.tier)}
+      <span if.bind="result.blocks.pending > 0" class="opacity-80">⋯${result.blocks.pending}</span>
+    </button>
+    <button click.trigger="openModal()"
+      class="px-2 py-1 rounded text-[11px] font-medium ${pctClass(result.items.pct)}"
+      title="Items atlas usage — click for details">
+      Items ${formatPct(result.items.pct)} · ${tierLabel(result.items.tier)}
+      <span if.bind="result.items.pending > 0" class="opacity-80">⋯${result.items.pending}</span>
+    </button>
+    <button click.trigger="rescan()" disabled.bind="isScanning"
+      title="Force full rescan" class="text-gray-500 hover:text-gray-300 text-xs px-1 disabled:opacity-50">
+      ↻
+    </button>
+  </template>
+
+  <!-- Modal -->
+  <div if.bind="modalOpen"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+    click.trigger="closeModal()">
+    <div class="bg-gray-900 border border-gray-700 rounded-lg shadow-xl w-[720px] max-w-[92vw] max-h-[86vh] flex flex-col"
+      click.trigger="$event.stopPropagation()">
+
+      <div class="flex items-center justify-between px-4 py-2 border-b border-gray-700 flex-shrink-0">
+        <span class="text-sm font-semibold text-gray-200">Atlas Audit</span>
+        <button click.trigger="closeModal()" class="text-gray-500 hover:text-gray-300 text-lg leading-none">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 grid grid-cols-2 gap-4 min-h-0">
+        <div repeat.for="bucketName of ['blocks', 'items']" class="flex flex-col min-h-0">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-sm font-semibold text-gray-200 capitalize">${bucketName}</span>
+            <span class="text-xs px-2 py-0.5 rounded ${pctClass(result[bucketName].pct)}">
+              ${formatPct(result[bucketName].pct)} · ${tierLabelFull(result[bucketName].tier)}
+            </span>
+          </div>
+          <div class="text-[11px] text-gray-500 mb-2">
+            ${result[bucketName].count} icons · ${formatArea(result[bucketName].totalArea)} px² used
+          </div>
+
+          <div class="h-2 rounded bg-gray-800 overflow-hidden mb-3 flex-shrink-0">
+            <div class="h-full ${pctClass(result[bucketName].pct)}"
+              style="width: ${clampPct(result[bucketName].pct)}%"></div>
+          </div>
+
+          <div class="text-[11px] text-gray-500 mb-1 flex-shrink-0">Icon sizes:</div>
+          <div class="overflow-y-auto border border-gray-800 rounded flex-1 min-h-0">
+            <table class="w-full text-xs">
+              <tbody>
+                <tr repeat.for="row of sizeRows(result[bucketName])" class="border-b border-gray-800/60 last:border-0">
+                  <td class="px-2 py-1 text-gray-300">${row.sizeKey.replace('x', ' × ')}</td>
+                  <td class="px-2 py-1 text-gray-400 text-right">${row.count}</td>
+                  <td class="px-2 py-1 text-gray-600 text-right">${areaSharePct(row, result[bucketName])}%</td>
+                </tr>
+                <tr if.bind="sizeRows(result[bucketName]).length === 0">
+                  <td colspan="3" class="px-2 py-2 text-gray-600 italic">No icons measured yet</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div if.bind="result[bucketName].pending > 0" class="text-[10px] text-yellow-500 mt-1 flex-shrink-0">
+            ${result[bucketName].pending} icon(s) still decoding…
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-4 py-2 border-t border-gray-700 flex-shrink-0">
+        <button click.trigger="rescan()" disabled.bind="isScanning"
+          class="px-2 py-1 rounded bg-gray-700 hover:bg-gray-600 text-gray-200 text-xs disabled:opacity-50">
+          ${isScanning ? 'Scanning…' : '↻ Rescan'}
+        </button>
+        <button click.trigger="closeModal()" class="px-3 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white text-xs">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</span>

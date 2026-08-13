@@ -1,0 +1,100 @@
+<import from="./atlas-audit">
+
+<div class="bg-gray-800 border-b border-gray-700 px-3 py-2 flex items-center gap-3 flex-wrap text-sm">
+
+  <!-- Directory selection -->
+  <button click.trigger="loadMinecraftDir()"
+    class="px-3 py-1.5 rounded font-medium ${store.minecraftDirHandle ? 'bg-green-700 hover:bg-green-600' : 'bg-blue-600 hover:bg-blue-500'} text-white">
+    ${store.minecraftDirHandle ? '✓ ' + store.minecraftDirHandle.name : 'Select .minecraft Folder'}
+  </button>
+
+  <button if.bind="store.minecraftDirHandle"
+    click.trigger="addExternalRPackDir()"
+    class="px-3 py-1.5 rounded bg-gray-600 hover:bg-gray-500 text-white">
+    + External RPacks
+  </button>
+
+  <button if.bind="store.minecraftDirHandle"
+    click.trigger="loadVanillaJar()"
+    class="px-3 py-1.5 rounded font-medium ${store.vanillaJarHandle ? 'bg-green-700 hover:bg-green-600' : 'bg-gray-600 hover:bg-gray-500'} text-white">
+    ${store.vanillaJarHandle ? '✓ ' + store.vanillaJarHandle.name : '+ Vanilla Jar'}
+  </button>
+
+  <!-- New project form (no output pack yet) -->
+  <template if.bind="store.minecraftDirHandle && !store.outputPackHandle">
+    <input type="text" value.bind="store.project.pack_meta.name"
+      placeholder="New pack name..."
+      class="px-2 py-1 rounded bg-gray-700 border border-gray-600 text-white w-44">
+    <button click.trigger="createNewProject()"
+      class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white">
+      Create Project
+    </button>
+  </template>
+
+  <!-- Pack metadata (project loaded) -->
+  <template if.bind="store.outputPackHandle">
+    <input type="text" value.bind="store.project.pack_meta.name"
+      placeholder="Pack Name"
+      class="px-2 py-1 rounded bg-gray-700 border border-gray-600 text-white w-36">
+
+    <input type="text" value.bind="store.project.pack_meta.description"
+      placeholder="Description"
+      class="px-2 py-1 rounded bg-gray-700 border border-gray-600 text-white w-48">
+
+    <select value.bind="store.project.pack_meta.pack_format"
+      class="px-2 py-1 rounded bg-gray-700 border border-gray-600 text-white">
+      <option repeat.for="opt of packFormatOptions" model.bind="opt.value">${opt.label}</option>
+    </select>
+
+    <select value.bind="store.project.pack_meta.mc_version"
+      class="px-2 py-1 rounded bg-gray-700 border border-gray-600 text-white">
+      <option repeat.for="v of mcVersionOptions" value.bind="v">${v}</option>
+    </select>
+
+    <!-- Autosave controls -->
+    <label class="flex items-center gap-1.5 text-gray-300 ml-2">
+      <input type="checkbox" checked.bind="store.autosaveEnabled" class="accent-blue-500">
+      Autosave
+    </label>
+    <select value.bind="store.autosaveIntervalMs"
+      class="px-2 py-1 rounded bg-gray-700 border border-gray-600 text-white">
+      <option repeat.for="opt of autosaveOptions" model.bind="opt.value">${opt.label}</option>
+    </select>
+
+    <div class="flex items-center gap-2 ml-2 text-xs text-gray-400">
+      <span class="px-2 py-1 rounded bg-gray-700/70 border border-gray-600/60">
+        queue ${store.tileLoadStatus.queued}
+      </span>
+      <span class="px-2 py-1 rounded bg-sky-900/30 border border-sky-700/40 text-sky-300">
+        loading ${store.tileLoadStatus.active}/${store.tileLoadStatus.limit}
+      </span>
+      <span if.bind="store.tileLoadStatus.failed > 0"
+        class="px-2 py-1 rounded bg-yellow-900/30 border border-yellow-700/40 text-yellow-300">
+        failed ${store.tileLoadStatus.failed}
+      </span>
+    </div>
+
+    <atlas-audit></atlas-audit>
+
+    <!-- Action buttons -->
+    <div class="ml-auto flex items-center gap-2">
+      <span if.bind="store.isDirty" class="text-yellow-400 text-xs">unsaved</span>
+      <button click.trigger="save()"
+        class="px-3 py-1.5 rounded bg-gray-600 hover:bg-gray-500 text-white">
+        Save
+      </button>
+      <button click.trigger="buildAndExport()"
+        class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-medium">
+        Build &amp; Export
+      </button>
+    </div>
+  </template>
+
+  <!-- Loading indicator -->
+  <span if.bind="store.isLoading" class="text-yellow-400 ml-2 animate-pulse">
+    ${store.loadingMessage}
+  </span>
+  <span if.bind="store.errorMessage" class="text-red-400 ml-2 truncate max-w-xs">
+    ${store.errorMessage}
+  </span>
+</div>
