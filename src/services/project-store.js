@@ -68,9 +68,17 @@ export class ProjectStore {
 
     if (override === '!') return { source: 'user',  packName: null };
     if (override === '-') return { source: 'mod',   packName: null };
-    if (override)         return { source: 'rpack',  packName: override };
 
     const candidates = this.assetKeyToTexturePathCandidates(key);
+
+    if (override) {
+      const pack = this.rpackIndex.get(override);
+      const path = pack
+        ? candidates.map(p => this._applyRemap(override, p)).find(p => pack.textures.has(p))
+        : undefined;
+      return { source: 'rpack', packName: override, path };
+    }
+
     for (let i = this.project.rpack_order.length - 1; i >= 0; i--) {
       const packName = this.project.rpack_order[i];
       const pack     = this.rpackIndex.get(packName);

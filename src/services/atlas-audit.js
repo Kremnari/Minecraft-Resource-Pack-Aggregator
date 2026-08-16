@@ -100,13 +100,8 @@ export class AtlasAuditService {
     if (result.source === 'user') return `user|${key}`;
 
     if (result.source === 'rpack' && result.packName) {
-      const pack = this._store.rpackIndex.get(result.packName);
-      if (!pack) return null;
-      const path = result.path ?? this._store.assetKeyToTexturePathCandidates(key)
-        .map(p => this._store._applyRemap(result.packName, p))
-        .find(p => pack.textures.has(p));
-      if (!path) return null;
-      return `rpack|${result.packName}|${path}`;
+      if (!result.path) return null;
+      return `rpack|${result.packName}|${result.path}`;
     }
 
     const [modid] = key.split(':');

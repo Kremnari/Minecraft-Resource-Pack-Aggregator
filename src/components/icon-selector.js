@@ -1,4 +1,5 @@
 import { resolve } from 'aurelia';
+import JSON5 from 'json5';
 import { ProjectStore } from '../services/project-store';
 import { FileSystemService } from '../services/file-system';
 import { JarScannerService } from '../services/jar-scanner';
@@ -30,6 +31,16 @@ export class IconSelector {
   _hoverTileRect = null;
   _imgDims = new Map();  // key → { w, h } natural pixel size
   _imgDimsTick = 0;
+
+  // ── Animated (.mcmeta) texture playback, popout preview only ────────
+  // asset key → { bitmap, frameW, frameH, order: [{ index, time }] } —
+  // the grid tiles keep rendering the raw strip as a static <img>; only
+  // the enlarged hover popout actually decodes and animates it.
+  _animData = new Map();
+  _animTick = 0;
+  hoverCanvasEl = null;
+  _animFrameHandle = null;
+  _animStartTime = 0;
 
   constructor() {
     window.i_sel = this;  // for debugging
@@ -115,7 +126,7 @@ export class IconSelector {
       const pack = this.store.rpackIndex.get(result.packName);
       if (pack) {
         textureSet = pack.textures;
-        path = result.path ?? candidates.map(p => this.store._applyRemap(result.packName, p)).find(p => pack.textures.has(p));
+        path = result.path;
       }
     } else {
       const [modid] = key.split(':');
@@ -154,11 +165,17 @@ export class IconSelector {
     this.hoveredKey = key;
     this._hoverTileRect = event.currentTarget.getBoundingClientRect();
     this._positionPopup(key);
+    this._startAnimationIfNeeded(key);
   }
 
   hoverLeave() {
     this.hoveredKey = null;
     this._hoverTileRect = null;
+    this._stopAnimation();
+  }
+
+  isAnimated(key, _tick = 0) {
+    return this._animData.has(key);
   }
 
   onPreviewImgLoad(event, key) {
@@ -187,6 +204,8 @@ export class IconSelector {
   }
 
   getPreviewDisplaySize(key, _tick = 0) {
+    const anim = this._animData.get(key);
+    if (anim) return this._scaledSize(anim.frameW, anim.frameH);
     const dims = this._imgDims.get(key);
     return this._scaledSize(dims?.w ?? 16, dims?.h ?? 16);
   }
@@ -198,9 +217,110 @@ export class IconSelector {
   }
 
   getPreviewSizeLabel(key, _tick = 0) {
+    const anim = this._animData.get(key);
+    if (anim) return `${anim.frameW} × ${anim.frameH} px (${anim.order.length} frames)`;
     const dims = this._imgDims.get(key);
     if (!dims) return '…';
     return `${dims.w} × ${dims.h} px`;
+  }
+
+  // ── Animation playback (popout preview only) ─────────────────────────
+
+  async _setupAnimation(key, blob, mcmetaBuffer) {
+    let meta;
+    try {
+      meta = JSON5.parse(new TextDecoder().decode(mcmetaBuffer))?.animation;
+    } catch (e) {
+      console.warn(`Selector: invalid .mcmeta for ${key}`, e);
+    }
+    if (!meta) { this._teardownAnimation(key); return; }
+
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(blob);
+    } catch (e) {
+      console.warn(`Selector: failed to decode animated texture for ${key}`, e);
+      this._teardownAnimation(key);
+      return;
+    }
+
+    const frameW = meta.width ?? bitmap.width;
+    const frameH = meta.height ?? frameW;
+    const frameCount = Math.max(1, Math.floor(bitmap.height / frameH));
+    const defaultTime = meta.frametime ?? 1;
+
+    const order = Array.isArray(meta.frames) && meta.frames.length
+      ? meta.frames.map(f => typeof f === 'number'
+          ? { index: f, time: defaultTime }
+          : { index: f.index, time: f.time ?? defaultTime })
+      : Array.from({ length: frameCount }, (_, i) => ({ index: i, time: defaultTime }));
+
+    const old = this._animData.get(key);
+    if (old) old.bitmap.close();
+    this._animData.set(key, { bitmap, frameW, frameH, order });
+    this._animTick++;
+
+    if (this.hoveredKey === key) {
+      this._positionPopup(key);
+      this._startAnimationIfNeeded(key);
+    }
+  }
+
+  _teardownAnimation(key) {
+    const old = this._animData.get(key);
+    if (!old) return;
+    old.bitmap.close();
+    this._animData.delete(key);
+    this._animTick++;
+  }
+
+  _startAnimationIfNeeded(key) {
+    this._stopAnimation();
+    if (!this._animData.has(key)) return;
+
+    this._animStartTime = performance.now();
+    const loop = (now) => {
+      if (this.hoveredKey !== key || !this._animData.has(key)) return;
+      this._drawAnimFrame(key, now);
+      this._animFrameHandle = requestAnimationFrame(loop);
+    };
+    this._animFrameHandle = requestAnimationFrame(loop);
+  }
+
+  _stopAnimation() {
+    if (this._animFrameHandle) {
+      cancelAnimationFrame(this._animFrameHandle);
+      this._animFrameHandle = null;
+    }
+  }
+
+  /** 1 Minecraft tick = 50ms. Walks the frame order to find which frame `now` falls in. */
+  _drawAnimFrame(key, now) {
+    const canvas = this.hoverCanvasEl;
+    const anim = this._animData.get(key);
+    if (!canvas || !anim) return;
+
+    const totalTicks = anim.order.reduce((sum, f) => sum + f.time, 0) || 1;
+    let t = ((now - this._animStartTime) / 50) % totalTicks;
+    let frame = anim.order[0];
+    for (const f of anim.order) {
+      if (t < f.time) { frame = f; break; }
+      t -= f.time;
+    }
+
+    const { w, h } = this._scaledSize(anim.frameW, anim.frameH);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(
+      anim.bitmap,
+      0, frame.index * anim.frameH, anim.frameW, anim.frameH,
+      0, 0, w, h
+    );
   }
 
   _positionPopup(key) {
@@ -256,6 +376,7 @@ export class IconSelector {
       this._blobUrls.delete(key);
       this._resolutionSignatures.delete(key);
       this._failedSignatures.delete(key);
+      this._teardownAnimation(key);
       this._requestTileRefresh();
     }
 
@@ -324,11 +445,17 @@ export class IconSelector {
       const [modid] = key.split(':');
       const result = this.store.resolveAsset(key);
       let buffer = null;
+      let mcmetaBuffer = null;
 
       if (result.source === 'rpack' && result.packName) {
         const pack = this.store.rpackIndex.get(result.packName);
         if (pack && result.path) {
           buffer = await this._rpackLoader.readTexture(pack, result.path);
+          if (pack.textures.has(`${result.path}.mcmeta`)) {
+            try {
+              mcmetaBuffer = await this._rpackLoader.readTexture(pack, `${result.path}.mcmeta`);
+            } catch { /* no companion .mcmeta */ }
+          }
         }
       }
 
@@ -339,6 +466,11 @@ export class IconSelector {
           for (const path of candidates) {
             if (modData.textures.has(path)) {
               buffer = await this._jarScanner.extractTexture(modData.jarHandle, path);
+              if (modData.textures.has(`${path}.mcmeta`)) {
+                try {
+                  mcmetaBuffer = await this._jarScanner.extractTexture(modData.jarHandle, `${path}.mcmeta`);
+                } catch { /* no companion .mcmeta */ }
+              }
               break;
             }
           }
@@ -356,6 +488,10 @@ export class IconSelector {
         this._blobUrls.set(key, URL.createObjectURL(blob));
         this._resolutionSignatures.set(key, signature);
         this._failedSignatures.delete(key);
+
+        this._teardownAnimation(key);
+        if (mcmetaBuffer) await this._setupAnimation(key, blob, mcmetaBuffer);
+
         this._requestTileRefresh();
       } else {
         // Don't thrash the queue if this source signature cannot currently resolve.
@@ -409,6 +545,7 @@ export class IconSelector {
     const nextSignature = this._getResolutionSignature(key);
     this._resolutionSignatures.set(key, nextSignature);
     this._failedSignatures.delete(key);
+    this._teardownAnimation(key);
     this._requestTileRefresh();
   }
 
@@ -426,6 +563,8 @@ export class IconSelector {
     this._loadSerial.clear();
     this._tileRefreshQueued = false;
     this._syncTileLoadStatus();
+    this._stopAnimation();
+    for (const key of this._animData.keys()) this._teardownAnimation(key);
     this.hoveredKey = null;
     this._hoverTileRect = null;
     this._imgDims.clear();

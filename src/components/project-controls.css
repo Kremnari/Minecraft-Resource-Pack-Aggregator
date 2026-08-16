@@ -28,20 +28,40 @@
   width: 11rem;
 }
 
-.field-pack-name {
-  width: 9rem;
-}
-
-.field-description {
-  width: 12rem;
-}
-
 .btn-create-project {
   @apply px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white;
 }
 
+.btn-settings {
+  @apply px-3 py-1.5 rounded font-medium text-white bg-gray-600 hover:bg-gray-500 max-w-[16rem] truncate;
+}
+
+.settings-modal {
+  @apply w-[420px] max-w-[92vw];
+}
+
+.settings-form {
+  @apply flex flex-col gap-3 p-4;
+}
+
+.settings-field {
+  @apply flex flex-col gap-1;
+}
+
+.settings-field .input-field {
+  width: 100%;
+}
+
+.settings-field-label {
+  @apply text-xs text-gray-400;
+}
+
+.autosave-row {
+  @apply flex items-center gap-2;
+}
+
 .autosave-label {
-  @apply flex items-center gap-1.5 text-gray-300 ml-2;
+  @apply flex items-center gap-1.5 text-gray-300;
 }
 
 .status-badges {

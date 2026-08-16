@@ -29,30 +29,62 @@
 
   <!-- Pack metadata (project loaded) -->
   <template if.bind="store.outputPackHandle">
-    <input type="text" value.bind="store.project.pack_meta.name"
-      placeholder="Pack Name"
-      class="input-field field-pack-name">
+    <button click.trigger="openSettings()" class="btn-settings" title="${store.project.pack_meta.name}">
+      ⚙ ${store.project.pack_meta.name || 'Project Settings'}
+    </button>
 
-    <input type="text" value.bind="store.project.pack_meta.description"
-      placeholder="Description"
-      class="input-field field-description">
+    <!-- Settings modal -->
+    <div if.bind="settingsModalOpen" class="modal-backdrop" click.trigger="closeSettings()">
+      <div class="modal-panel settings-modal" click.trigger="$event.stopPropagation()">
+        <div class="modal-header">
+          <span class="modal-title">Project Settings</span>
+          <button click.trigger="closeSettings()" class="modal-close-btn">✕</button>
+        </div>
 
-    <select value.bind="store.project.pack_meta.pack_format" class="input-field">
-      <option repeat.for="opt of packFormatOptions" model.bind="opt.value">${opt.label}</option>
-    </select>
+        <div class="settings-form">
+          <div class="settings-field">
+            <label class="settings-field-label">Pack Name</label>
+            <input type="text" value.bind="store.project.pack_meta.name" placeholder="Pack Name" class="input-field">
+          </div>
 
-    <select value.bind="store.project.pack_meta.mc_version" class="input-field">
-      <option repeat.for="v of mcVersionOptions" value.bind="v">${v}</option>
-    </select>
+          <div class="settings-field">
+            <label class="settings-field-label">Description</label>
+            <input type="text" value.bind="store.project.pack_meta.description" placeholder="Description" class="input-field">
+          </div>
 
-    <!-- Autosave controls -->
-    <label class="autosave-label">
-      <input type="checkbox" checked.bind="store.autosaveEnabled" class="accent-blue-500">
-      Autosave
-    </label>
-    <select value.bind="store.autosaveIntervalMs" class="input-field">
-      <option repeat.for="opt of autosaveOptions" model.bind="opt.value">${opt.label}</option>
-    </select>
+          <div class="settings-field">
+            <label class="settings-field-label">Pack Format</label>
+            <select value.bind="store.project.pack_meta.pack_format" class="input-field">
+              <option repeat.for="opt of packFormatOptions" model.bind="opt.value">${opt.label}</option>
+            </select>
+          </div>
+
+          <div class="settings-field">
+            <label class="settings-field-label">MC Version</label>
+            <select value.bind="store.project.pack_meta.mc_version" class="input-field">
+              <option repeat.for="v of mcVersionOptions" value.bind="v">${v}</option>
+            </select>
+          </div>
+
+          <div class="settings-field">
+            <label class="settings-field-label">Autosave</label>
+            <div class="autosave-row">
+              <label class="autosave-label">
+                <input type="checkbox" checked.bind="store.autosaveEnabled" class="accent-blue-500">
+                Enabled
+              </label>
+              <select value.bind="store.autosaveIntervalMs" class="input-field">
+                <option repeat.for="opt of autosaveOptions" model.bind="opt.value">${opt.label}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer-end">
+          <button click.trigger="closeSettings()" class="btn-modal-action">Done</button>
+        </div>
+      </div>
+    </div>
 
     <div class="status-badges">
       <span class="status-badge status-badge-queue">

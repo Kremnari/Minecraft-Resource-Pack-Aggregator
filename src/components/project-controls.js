@@ -5,6 +5,10 @@ import { JarScannerService } from '../services/jar-scanner';
 import { RPackLoaderService } from '../services/rpack-loader';
 import { PackBuilderService } from '../services/pack-builder';
 
+// Dev convenience: if this file is sitting directly in the selected
+// .minecraft folder, auto-load it as the vanilla jar without prompting.
+const AUTO_VANILLA_JAR_NAME = 'minecraft-1.7.10-client.jar';
+
 export class ProjectControls {
   store        = resolve(ProjectStore);
   _fs          = resolve(FileSystemService);
@@ -26,6 +30,11 @@ export class ProjectControls {
 
   mcVersionOptions = ['1.7.10', '1.12.2'];
 
+  settingsModalOpen = false;
+
+  openSettings() { this.settingsModalOpen = true; }
+  closeSettings() { this.settingsModalOpen = false; }
+
   async loadMinecraftDir() {
     try {
       const handle = await this._fs.pickDirectory('minecraft', 'readwrite');
@@ -40,6 +49,8 @@ export class ProjectControls {
 
       this.store.loadingMessage = 'Scanning mods...';
       this.store.modIndex = await this._jarScanner.scanMods(this.store.modsHandle);
+
+      await this._tryAutoLoadVanillaJar(handle);
 
       this.store.loadingMessage = 'Scanning resource packs...';
       this.store.rpackIndex = await this._rpackLoader.scanRPackDir(
@@ -82,17 +93,31 @@ export class ProjectControls {
     if (!this.store.minecraftDirHandle) return;
     try {
       const handle = await this._fs.pickFile('vanilla-jar', ['.jar']);
-      const scanned = await this._jarScanner.scanSingleJar(handle.name, handle);
-      for (const [k, v] of scanned) this.store.modIndex.set(k, v);
-      this.store.vanillaJarHandle = handle;
-      this.store.project.vanilla_jar_name = handle.name;
-      this.store.markDirty();
+      await this._applyVanillaJar(handle.name, handle);
     } catch (e) {
       if (e.name !== 'AbortError') {
         console.error('Failed to load vanilla jar:', e);
         this.store.errorMessage = e.message;
       }
     }
+  }
+
+  /** Silently loads AUTO_VANILLA_JAR_NAME if it's sitting in the base .minecraft folder. */
+  async _tryAutoLoadVanillaJar(minecraftDirHandle) {
+    try {
+      const handle = await minecraftDirHandle.getFileHandle(AUTO_VANILLA_JAR_NAME);
+      await this._applyVanillaJar(AUTO_VANILLA_JAR_NAME, handle);
+    } catch {
+      // not present — expected for most users, this is a dev convenience only
+    }
+  }
+
+  async _applyVanillaJar(name, handle) {
+    const scanned = await this._jarScanner.scanSingleJar(name, handle);
+    for (const [k, v] of scanned) this.store.modIndex.set(k, v);
+    this.store.vanillaJarHandle = handle;
+    this.store.project.vanilla_jar_name = name;
+    this.store.markDirty();
   }
 
   async createNewProject() {

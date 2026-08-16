@@ -1,4 +1,5 @@
 import { resolve } from 'aurelia';
+import JSON5 from 'json5';
 import { ProjectStore } from '../services/project-store';
 import { FileSystemService } from '../services/file-system';
 import { JarScannerService } from '../services/jar-scanner';
@@ -24,6 +25,17 @@ export class IconSelectorPanel {
   _hoverTileRect = null;
   _imgDims = new Map();  // source label → { w, h } natural pixel size
   _imgDimsTick = 0;
+
+  // ── Animated (.mcmeta) texture playback, popout preview only ────────
+  // source label → { bitmap: ImageBitmap (full frame strip), frameW,
+  // frameH, order: [{ index, time }] } — grid tiles / thumbnails keep
+  // rendering the raw strip as a static <img>; only the enlarged hover
+  // popout actually decodes and animates it.
+  _animData = new Map();
+  _animTick = 0;
+  hoverCanvasEl = null;
+  _animFrameHandle = null;
+  _animStartTime = 0;
 
   constructor() {
     window.isp = this;
@@ -109,11 +121,17 @@ export class IconSelectorPanel {
     this.hoveredLabel = src.label;
     this._hoverTileRect = event.currentTarget.getBoundingClientRect();
     this._positionPopup(src.label);
+    this._startAnimationIfNeeded(src.label);
   }
 
   hoverLeave() {
     this.hoveredLabel = null;
     this._hoverTileRect = null;
+    this._stopAnimation();
+  }
+
+  isAnimated(label, _tick = 0) {
+    return this._animData.has(label);
   }
 
   onHoverImgLoad(event, label) {
@@ -142,6 +160,8 @@ export class IconSelectorPanel {
   }
 
   getHoverPreviewSize(label, _tick = 0) {
+    const anim = this._animData.get(label);
+    if (anim) return this._scaledSize(anim.frameW, anim.frameH);
     const dims = this._imgDims.get(label);
     return this._scaledSize(dims?.w ?? 16, dims?.h ?? 16);
   }
@@ -153,9 +173,146 @@ export class IconSelectorPanel {
   }
 
   getHoverPreviewSizeLabel(label, _tick = 0) {
+    const anim = this._animData.get(label);
+    if (anim) return `${anim.frameW} × ${anim.frameH} px (${anim.order.length} frames)`;
     const dims = this._imgDims.get(label);
     if (!dims) return '…';
     return `${dims.w} × ${dims.h} px`;
+  }
+
+  // ── Animation playback (popout preview only) ─────────────────────────
+
+  /** Reads a source's .mcmeta sidecar as raw bytes, or null if it has none. */
+  async _readMcmetaBuffer(src) {
+    try {
+      if (src.type === 'mod') {
+        const modData = this.store.modIndex.get(this.modid);
+        if (!modData?.textures.has(`${src.path}.mcmeta`)) return null;
+        return await this._jarScanner.extractTexture(modData.jarHandle, `${src.path}.mcmeta`);
+      }
+      if (src.type === 'rpack') {
+        if (!src.pack.textures.has(`${src.path}.mcmeta`)) return null;
+        return await this._rpackLoader.readTexture(src.pack, `${src.path}.mcmeta`);
+      }
+      if (src.type === 'user') {
+        if (!this.store.outputPackHandle || !this.key) return null;
+        for (const path of this.store.assetKeyToTexturePathCandidates(this.key)) {
+          try {
+            const fh = await this._fs.getFileHandleAtPath(this.store.outputPackHandle, `${path}.mcmeta`);
+            return await this._fs.readFile(fh);
+          } catch { /* try next candidate */ }
+        }
+      }
+    } catch { /* no companion .mcmeta */ }
+    return null;
+  }
+
+  /**
+   * Parses a .mcmeta buffer. Some mods ship relaxed JSON (unquoted object
+   * keys, trailing commas) that Minecraft's own lenient parser tolerates
+   * but strict JSON doesn't — JSON5 is a superset of JSON so this handles
+   * both without penalizing well-formed files.
+   */
+  _parseMcmetaJson(buffer) {
+    return JSON5.parse(new TextDecoder().decode(buffer));
+  }
+
+  /** Decodes a source's frame strip + .mcmeta into playable animation data, keyed by label. */
+  async _setupAnimation(label, blob, mcmetaBuffer) {
+    let meta;
+    try {
+      meta = this._parseMcmetaJson(mcmetaBuffer)?.animation;
+    } catch (e) {
+      console.warn(`Panel: invalid .mcmeta for ${label}`, e);
+    }
+    if (!meta) { this._teardownAnimation(label); return; }
+
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(blob);
+    } catch (e) {
+      console.warn(`Panel: failed to decode animated texture for ${label}`, e);
+      this._teardownAnimation(label);
+      return;
+    }
+
+    const frameW = meta.width ?? bitmap.width;
+    const frameH = meta.height ?? frameW;
+    const frameCount = Math.max(1, Math.floor(bitmap.height / frameH));
+    const defaultTime = meta.frametime ?? 1;
+
+    const order = Array.isArray(meta.frames) && meta.frames.length
+      ? meta.frames.map(f => typeof f === 'number'
+          ? { index: f, time: defaultTime }
+          : { index: f.index, time: f.time ?? defaultTime })
+      : Array.from({ length: frameCount }, (_, i) => ({ index: i, time: defaultTime }));
+
+    const old = this._animData.get(label);
+    if (old) old.bitmap.close();
+    this._animData.set(label, { bitmap, frameW, frameH, order });
+    this._animTick++;
+
+    if (this.hoveredLabel === label) {
+      this._positionPopup(label);
+      this._startAnimationIfNeeded(label);
+    }
+  }
+
+  _teardownAnimation(label) {
+    const old = this._animData.get(label);
+    if (!old) return;
+    old.bitmap.close();
+    this._animData.delete(label);
+    this._animTick++;
+  }
+
+  _startAnimationIfNeeded(label) {
+    this._stopAnimation();
+    if (!this._animData.has(label)) return;
+
+    this._animStartTime = performance.now();
+    const loop = (now) => {
+      if (this.hoveredLabel !== label || !this._animData.has(label)) return;
+      this._drawAnimFrame(label, now);
+      this._animFrameHandle = requestAnimationFrame(loop);
+    };
+    this._animFrameHandle = requestAnimationFrame(loop);
+  }
+
+  _stopAnimation() {
+    if (this._animFrameHandle) {
+      cancelAnimationFrame(this._animFrameHandle);
+      this._animFrameHandle = null;
+    }
+  }
+
+  /** 1 Minecraft tick = 50ms. Walks the frame order to find which frame `now` falls in. */
+  _drawAnimFrame(label, now) {
+    const canvas = this.hoverCanvasEl;
+    const anim = this._animData.get(label);
+    if (!canvas || !anim) return;
+
+    const totalTicks = anim.order.reduce((sum, f) => sum + f.time, 0) || 1;
+    let t = ((now - this._animStartTime) / 50) % totalTicks;
+    let frame = anim.order[0];
+    for (const f of anim.order) {
+      if (t < f.time) { frame = f; break; }
+      t -= f.time;
+    }
+
+    const { w, h } = this._scaledSize(anim.frameW, anim.frameH);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(
+      anim.bitmap,
+      0, frame.index * anim.frameH, anim.frameW, anim.frameH,
+      0, 0, w, h
+    );
   }
 
   _positionPopup(label) {
@@ -196,6 +353,8 @@ export class IconSelectorPanel {
     // Revoke old
     for (const url of this._previewUrls.values()) URL.revokeObjectURL(url);
     this._previewUrls.clear();
+    this._stopAnimation();
+    for (const label of this._animData.keys()) this._teardownAnimation(label);
     this._currentKey = this.key;
 
     for (const src of this.sources) {
@@ -212,6 +371,11 @@ export class IconSelectorPanel {
         if (buffer) {
           const blob = new Blob([buffer], { type: 'image/png' });
           this._previewUrls.set(src.label, URL.createObjectURL(blob));
+
+          const mcmetaBuffer = await this._readMcmetaBuffer(src);
+          if (mcmetaBuffer) {
+            await this._setupAnimation(src.label, blob, mcmetaBuffer);
+          }
         }
       } catch (e) {
         console.warn(`Panel: failed to load preview for ${src.label}`, e);
@@ -221,6 +385,8 @@ export class IconSelectorPanel {
       this._previewUrls = new Map(this._previewUrls);
       this._previewTick++;
     }
+
+    if (this.hoveredLabel) this._startAnimationIfNeeded(this.hoveredLabel);
   }
 
   async _readUserSuppliedTexture() {
@@ -367,6 +533,8 @@ export class IconSelectorPanel {
     }
     for (const url of this._previewUrls.values()) URL.revokeObjectURL(url);
     this._previewUrls.clear();
+    this._stopAnimation();
+    for (const label of this._animData.keys()) this._teardownAnimation(label);
     this.hoveredLabel = null;
     this._hoverTileRect = null;
     this._imgDims.clear();

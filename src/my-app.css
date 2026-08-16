@@ -21,15 +21,21 @@ mod-list {
 
 icon-nav {
   flex: 1;
+
   @apply block overflow-hidden border-r border-gray-700;
 }
 
 icon-selector {
   flex: 2;
+
   @apply block overflow-hidden;
 }
 
 icon-selector-panel {
+  @apply block flex-1 overflow-hidden;
+}
+
+icon-editor {
   @apply block flex-1 overflow-hidden;
 }
 
@@ -73,10 +79,6 @@ icon-selector-panel {
   @apply flex overflow-hidden min-h-0 border-b border-gray-700;
 
   flex: 1 1 39vh;
-}
-
-.center-upper-slot {
-  @apply flex-1 overflow-hidden;
 }
 
 .center-lower {

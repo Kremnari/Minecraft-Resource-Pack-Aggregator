@@ -10,6 +10,7 @@
   "dependencies": {
     "@aurelia/router": "latest",
     "aurelia": "latest",
+    "json5": "^2.2.3",
     "jszip": "^3.10.1"
   },
   "devDependencies": {

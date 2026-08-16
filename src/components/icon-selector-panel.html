@@ -90,13 +90,15 @@
     <div if.bind="hoveredLabel" class="hover-popup" style="left: ${hoverX}px; top: ${hoverY}px;">
       <div class="hover-popup-title" title="${itemname}">${itemname}</div>
       <div class="hover-popup-subtitle">${hoveredLabel}</div>
-      <div class="hover-popup-image-box" style.bind="getHoverPreviewBoxStyle(hoveredLabel, _imgDimsTick)">
-        <img src.bind="getPreviewUrl(hoveredLabel, _previewTick)"
+      <div class="hover-popup-image-box" style.bind="getHoverPreviewBoxStyle(hoveredLabel, _imgDimsTick + _animTick)">
+        <img if.bind="!isAnimated(hoveredLabel, _animTick)"
+          src.bind="getPreviewUrl(hoveredLabel, _previewTick)"
           load.trigger="onHoverImgLoad($event, hoveredLabel)"
           class="hover-popup-image"
           alt="${hoveredLabel}">
+        <canvas if.bind="isAnimated(hoveredLabel, _animTick)" ref="hoverCanvasEl" class="hover-popup-image"></canvas>
       </div>
-      <div class="hover-popup-footer">${getHoverPreviewSizeLabel(hoveredLabel, _imgDimsTick)}</div>
+      <div class="hover-popup-footer">${getHoverPreviewSizeLabel(hoveredLabel, _imgDimsTick + _animTick)}</div>
     </div>
   </template>
 </div>

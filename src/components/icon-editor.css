@@ -1,0 +1,59 @@
+@reference "tailwindcss";
+
+.editor-root {
+  @apply flex flex-col h-full;
+}
+
+.editor-tabs {
+  @apply flex items-center gap-1 px-2 py-1.5 border-b border-gray-700 flex-shrink-0;
+}
+
+.editor-tab {
+  @apply px-3 py-1 rounded text-xs text-gray-400 hover:text-gray-200 hover:bg-gray-800;
+}
+
+.editor-tab-active {
+  @apply bg-gray-700 text-gray-100;
+}
+
+.editor-body {
+  @apply flex-1 overflow-auto p-3 min-h-0;
+}
+
+.preview-view {
+  @apply flex gap-4 h-full;
+}
+
+.preview-main {
+  @apply flex-shrink-0 w-40 flex items-start;
+}
+
+.preview-main-box {
+  @apply w-40 h-40 rounded border border-gray-700 bg-gray-800/60 flex items-center justify-center text-center text-[10px] text-gray-500 p-2 break-all;
+}
+
+.preview-grid {
+  @apply flex-1 grid gap-1 content-start;
+
+  grid-template-columns: auto repeat(6, minmax(48px, 1fr));
+}
+
+.preview-grid-corner {
+  @apply w-full;
+}
+
+.preview-grid-col-label {
+  @apply text-[10px] text-gray-500 text-center truncate self-end pb-1;
+}
+
+.preview-grid-row-label {
+  @apply text-[10px] text-gray-500 flex items-center pr-1;
+}
+
+.preview-cell {
+  @apply aspect-square rounded border border-dashed border-gray-700 bg-gray-800/40;
+}
+
+.placeholder-view {
+  @apply flex items-center justify-center h-full text-gray-600 text-sm;
+}

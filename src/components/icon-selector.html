@@ -55,13 +55,15 @@
     <div if.bind="hoveredKey" class="hover-popup" style="left: ${hoverX}px; top: ${hoverY}px;">
       <div class="hover-popup-title" title="${hoveredKey}">${getLabel(hoveredKey)}</div>
       <div class="hover-popup-subtitle">${getSourceLabel(hoveredKey)}</div>
-      <div class="hover-popup-image-box" style.bind="getPreviewBoxStyle(hoveredKey, _imgDimsTick)">
-        <img src.bind="getTileUrl(hoveredKey, _tileRefreshTick)"
+      <div class="hover-popup-image-box" style.bind="getPreviewBoxStyle(hoveredKey, _imgDimsTick + _animTick)">
+        <img if.bind="!isAnimated(hoveredKey, _animTick)"
+          src.bind="getTileUrl(hoveredKey, _tileRefreshTick)"
           load.trigger="onPreviewImgLoad($event, hoveredKey)"
           class="hover-popup-image"
           alt="${hoveredKey}">
+        <canvas if.bind="isAnimated(hoveredKey, _animTick)" ref="hoverCanvasEl" class="hover-popup-image"></canvas>
       </div>
-      <div class="hover-popup-footer">${getPreviewSizeLabel(hoveredKey, _imgDimsTick)}</div>
+      <div class="hover-popup-footer">${getPreviewSizeLabel(hoveredKey, _imgDimsTick + _animTick)}</div>
     </div>
   </div>
 </div>

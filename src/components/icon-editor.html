@@ -1,0 +1,42 @@
+<div class="editor-root">
+  <div if.bind="!store.selectedAssetKey" class="empty-state">
+    Select an icon to edit
+  </div>
+
+  <template if.bind="store.selectedAssetKey">
+    <div class="editor-tabs">
+      <button click.trigger="setView('preview')" class="editor-tab ${activeView === 'preview' ? 'editor-tab-active' : ''}">Preview</button>
+      <button click.trigger="setView('editor')" class="editor-tab ${activeView === 'editor' ? 'editor-tab-active' : ''}">Editor</button>
+      <button click.trigger="setView('config')" class="editor-tab ${activeView === 'config' ? 'editor-tab-active' : ''}">Config</button>
+    </div>
+
+    <div class="editor-body">
+      <!-- Preview view -->
+      <div if.bind="activeView === 'preview'" class="preview-view">
+        <div class="preview-main">
+          <div class="preview-main-box">${store.selectedAssetKey}</div>
+        </div>
+
+        <div class="preview-grid">
+          <div class="preview-grid-corner"></div>
+          <div repeat.for="col of ctmColumns" class="preview-grid-col-label">${col.label}</div>
+
+          <template repeat.for="row of mapRows">
+            <div class="preview-grid-row-label">${row.label}</div>
+            <div repeat.for="col of ctmColumns" class="preview-cell"></div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Editor view -->
+      <div if.bind="activeView === 'editor'" class="placeholder-view">
+        Editor — coming soon
+      </div>
+
+      <!-- Config view -->
+      <div if.bind="activeView === 'config'" class="placeholder-view">
+        Config — coming soon
+      </div>
+    </div>
+  </template>
+</div>
