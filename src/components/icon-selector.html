@@ -9,9 +9,21 @@
       Select items/ or blocks/ in Assets to load icons
     </div>
 
-    <div if.bind="store.selectedModId && store.selectedNavPath && visibleKeys.length === 0" class="grid-empty">
-      No textures found
-    </div>
+    <template if.bind="store.selectedModId && store.selectedNavPath">
+      <div class="grid-search-row">
+        <input type="text" value.bind="searchQuery" placeholder="Filter by name..." class="grid-search-input">
+        <button if.bind="searchQuery" click.trigger="clearSearch()" class="btn-clear-search">✕</button>
+        <span if.bind="searchQuery" class="grid-search-count">${visibleKeys.length} / ${folderKeys.length}</span>
+      </div>
+
+      <div if.bind="folderKeys.length === 0" class="grid-empty">
+        No textures found
+      </div>
+
+      <div if.bind="folderKeys.length > 0 && visibleKeys.length === 0" class="grid-empty">
+        No textures match "${searchQuery}"
+      </div>
+    </template>
 
     <div if.bind="store.selectedNavPath && visibleKeys.length > 0" class="icon-grid">
 

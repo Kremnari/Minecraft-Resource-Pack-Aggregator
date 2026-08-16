@@ -42,11 +42,15 @@ export class IconSelector {
   _animFrameHandle = null;
   _animStartTime = 0;
 
+  searchQuery = '';
+
   constructor() {
     window.i_sel = this;  // for debugging
     this._syncTileLoadStatus();
   }
-  get visibleKeys() {
+
+  /** All keys in the current mod/folder, before the name filter is applied. */
+  get folderKeys() {
     const modid = this.store.selectedModId;
     if (!modid) return [];
 
@@ -55,16 +59,26 @@ export class IconSelector {
 
     const folder = this.store.selectedNavPath;
     if (!folder) return [];
+
     const keys = [];
     for (const path of modData.textures) {
-      if (folder) {
-        const parent = path.slice(0, path.lastIndexOf('/'));
-        if (parent !== folder) continue;
-      }
+      const parent = path.slice(0, path.lastIndexOf('/'));
+      if (parent !== folder) continue;
       const key = this.store.assetKeyFromTexturePath(path);
       if (key) keys.push(key);
     }
     return keys.sort();
+  }
+
+  get visibleKeys() {
+    const keys = this.folderKeys;
+    const query = this.searchQuery.trim().toLowerCase();
+    if (!query) return keys;
+    return keys.filter(key => this.getLabel(key).toLowerCase().includes(query));
+  }
+
+  clearSearch() {
+    this.searchQuery = '';
   }
 
   getLabel(key) {

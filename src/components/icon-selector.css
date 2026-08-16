@@ -12,6 +12,22 @@
   @apply flex items-center justify-center h-full text-gray-600 text-sm;
 }
 
+.grid-search-row {
+  @apply flex items-center gap-2 mb-2;
+}
+
+.grid-search-input {
+  @apply flex-1 px-2 py-1 rounded bg-gray-700 border border-gray-600 text-white text-xs;
+}
+
+.btn-clear-search {
+  @apply text-gray-500 hover:text-gray-300 text-sm leading-none px-1;
+}
+
+.grid-search-count {
+  @apply text-[10px] text-gray-500 whitespace-nowrap;
+}
+
 .icon-grid {
   @apply grid gap-2;
 
