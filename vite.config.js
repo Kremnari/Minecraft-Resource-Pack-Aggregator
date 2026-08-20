@@ -5,9 +5,12 @@ import babel from 'vite-plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  base: '/desktop/',
   server: {
     open: !process.env.CI,
     port: 9000,
+    host: true,
+    allowedHosts: ['internal.digitalpsigen.com'],
   },
   esbuild: {
     target: 'es2022'

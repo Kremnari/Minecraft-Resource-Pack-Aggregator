@@ -104,7 +104,9 @@
     <div class="actions">
       <span if.bind="store.isDirty" class="unsaved-indicator">unsaved</span>
       <button click.trigger="save()" class="btn-save">Save</button>
-      <button click.trigger="buildAndExport()" class="btn-build-export">Build &amp; Export</button>
+      <button click.trigger="buildAndExport()" disabled.bind="isBuilding" class="btn-build-export">
+        ${isBuilding ? 'Building pack...' : 'Build & Export'}
+      </button>
     </div>
   </template>
 

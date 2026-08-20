@@ -16,6 +16,10 @@ export class ProjectControls {
   _rpackLoader = resolve(RPackLoaderService);
   _packBuilder = resolve(PackBuilderService);
 
+  constructor() {
+    window.pc = this;  // for debugging
+  }
+
   autosaveOptions = [
     { label: '1 min',  value: 60_000 },
     { label: '5 min',  value: 300_000 },
@@ -31,6 +35,7 @@ export class ProjectControls {
   mcVersionOptions = ['1.7.10', '1.12.2'];
 
   settingsModalOpen = false;
+  isBuilding = false;
 
   openSettings() { this.settingsModalOpen = true; }
   closeSettings() { this.settingsModalOpen = false; }
@@ -140,15 +145,28 @@ export class ProjectControls {
 
   async buildAndExport() {
     if (!this.store.outputPackHandle || !this.store.resourcepacksHandle) return;
+    this.isBuilding = true;
     try {
       this.store.isLoading      = true;
       this.store.loadingMessage = 'Building pack...';
+
+      let lastUpdate = 0;
       const buffer = await this._packBuilder.buildZip(
         this.store.project,
         this.store.modIndex,
         this.store.rpackIndex,
-        this.store.outputPackHandle
+        this.store.outputPackHandle,
+        (done, total) => {
+          // Throttle: this fires once per file, which would otherwise
+          // hammer Aurelia's dirty-checking on a large pack.
+          const now = performance.now();
+          if (done < total && now - lastUpdate < 100) return;
+          lastUpdate = now;
+          this.store.loadingMessage = `Building pack... ${done} / ${total} files`;
+        }
       );
+
+      this.store.loadingMessage = 'Writing pack.zip...';
       const zipName = (this.store.project.pack_meta.name || 'CuratedPack').replace(/\s+/g, '_') + '.zip';
       await this._fs.writeFile(this.store.resourcepacksHandle, zipName, buffer);
       this.store.isLoading = false;
@@ -157,6 +175,8 @@ export class ProjectControls {
       this.store.isLoading = false;
       console.error('Build failed:', e);
       alert('Build failed: ' + e.message);
+    } finally {
+      this.isBuilding = false;
     }
   }
 }

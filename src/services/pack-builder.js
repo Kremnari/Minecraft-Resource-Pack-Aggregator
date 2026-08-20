@@ -16,9 +16,20 @@ export class PackBuilderService {
   /**
    * Full build: assembles a zip from current project state.
    * Returns the zip as an ArrayBuffer (caller writes it to disk).
+   * onProgress(done, total), if given, is called as source-pack files are
+   * bulk-copied and again as per-asset overrides are applied — the two
+   * phases that actually take real time on a large pack.
    */
-  async buildZip(project, modIndex, rpackIndex, outputPackHandle) {
+  async buildZip(project, modIndex, rpackIndex, outputPackHandle, onProgress) {
     const zip = new JSZip();
+
+    const totalPackFiles = project.rpack_order.reduce((sum, name) => {
+      const pack = rpackIndex.get(name);
+      return sum + (pack ? pack.textures.size : 0);
+    }, 0);
+    const total = totalPackFiles + Object.keys(project.assets).length;
+    let done = 0;
+    onProgress?.(done, total);
 
     // 1. Write pack.mcmeta
     const mcmeta = {
@@ -69,11 +80,17 @@ export class PackBuilderService {
             zip.remove(destPath + '.mcmeta');
           }
         }
+
+        done++;
+        onProgress?.(done, total);
       }
     }
 
     // 4. Apply assets overrides
     for (const [key, value] of Object.entries(project.assets)) {
+      done++;
+      onProgress?.(done, total);
+
       const [modid, right = ''] = key.split(':');
       if (!modid || !right) continue;
 
