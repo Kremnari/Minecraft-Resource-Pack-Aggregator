@@ -35,8 +35,31 @@
       </div>
 
       <!-- Editor view -->
-      <div if.bind="activeView === 'editor'" class="placeholder-view">
-        Editor — coming soon
+      <div if.bind="activeView === 'editor'" class="editor-view">
+        <div if.bind="!diffuseUrl" class="placeholder-view">
+          No base texture resolved for this icon
+        </div>
+
+        <template if.bind="diffuseUrl">
+          <div class="editor-toolbar">
+            <button click.trigger="setTool('pencil')" class="editor-tool-btn ${editorTool === 'pencil' ? 'editor-tool-btn-active' : ''}">Pencil</button>
+            <button click.trigger="setTool('eraser')" class="editor-tool-btn ${editorTool === 'eraser' ? 'editor-tool-btn-active' : ''}">Eraser</button>
+            <button click.trigger="setTool('eyedropper')" class="editor-tool-btn ${editorTool === 'eyedropper' ? 'editor-tool-btn-active' : ''}">Eyedropper</button>
+            <input type="color" value.bind="editorColor" class="editor-color-swatch">
+            <span class="editor-toolbar-spacer"></span>
+            <button click.trigger="revertEditorChanges()" disabled.bind="!editorDirty" class="editor-tool-action">Revert</button>
+            <button click.trigger="saveEditorChanges()" disabled.bind="!editorDirty" class="editor-tool-action editor-tool-action-save">Save</button>
+          </div>
+
+          <div class="editor-canvas-wrap">
+            <canvas ref="editorCanvasEl"
+              class="editor-canvas"
+              pointerdown.trigger="editorPointerDown($event)"
+              pointermove.trigger="editorPointerMove($event)"
+              pointerup.trigger="editorPointerUp()"
+              pointerleave.trigger="editorPointerUp()"></canvas>
+          </div>
+        </template>
       </div>
 
       <!-- Config view -->
