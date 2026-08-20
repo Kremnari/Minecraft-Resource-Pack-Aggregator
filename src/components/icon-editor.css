@@ -32,6 +32,16 @@
   @apply w-40 h-40 rounded border border-gray-700 bg-gray-800/60 flex items-center justify-center text-center text-[10px] text-gray-500 p-2 break-all;
 }
 
+.preview-main-img {
+  @apply w-full h-full object-contain;
+
+  image-rendering: pixelated;
+}
+
+.preview-main-fallback {
+  @apply break-all;
+}
+
 .preview-grid {
   @apply flex-1 grid gap-1 content-start;
 
@@ -51,7 +61,17 @@
 }
 
 .preview-cell {
-  @apply aspect-square rounded border border-dashed border-gray-700 bg-gray-800/40;
+  @apply relative aspect-square rounded border border-dashed border-gray-700 bg-gray-800/40;
+}
+
+.preview-cell-img {
+  @apply w-full h-full object-contain p-0.5;
+
+  image-rendering: pixelated;
+}
+
+.preview-cell-overlay {
+  @apply absolute inset-0 flex items-center justify-center text-center text-[9px] leading-tight text-gray-500 px-1 cursor-default;
 }
 
 .placeholder-view {

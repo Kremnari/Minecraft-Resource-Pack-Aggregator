@@ -3,7 +3,7 @@
     Select an icon to edit
   </div>
 
-  <template if.bind="store.selectedAssetKey">
+  <template if.bind="store.selectedAssetKey && watchState(store.selectedAssetKey, store.atlasTick)">
     <div class="editor-tabs">
       <button click.trigger="setView('preview')" class="editor-tab ${activeView === 'preview' ? 'editor-tab-active' : ''}">Preview</button>
       <button click.trigger="setView('editor')" class="editor-tab ${activeView === 'editor' ? 'editor-tab-active' : ''}">Editor</button>
@@ -14,7 +14,10 @@
       <!-- Preview view -->
       <div if.bind="activeView === 'preview'" class="preview-view">
         <div class="preview-main">
-          <div class="preview-main-box">${store.selectedAssetKey}</div>
+          <div class="preview-main-box">
+            <img if.bind="cellUrl('diffuse', 'standard', _loadTick)" src.bind="cellUrl('diffuse', 'standard', _loadTick)" class="preview-main-img" alt="${store.selectedAssetKey}">
+            <span if.bind="!cellUrl('diffuse', 'standard', _loadTick)" class="preview-main-fallback">${store.selectedAssetKey}</span>
+          </div>
         </div>
 
         <div class="preview-grid">
@@ -23,7 +26,10 @@
 
           <template repeat.for="row of mapRows">
             <div class="preview-grid-row-label">${row.label}</div>
-            <div repeat.for="col of ctmColumns" class="preview-cell"></div>
+            <div repeat.for="col of ctmColumns" class="preview-cell">
+              <img if.bind="cellUrl(row.key, col.key, _loadTick)" src.bind="cellUrl(row.key, col.key, _loadTick)" class="preview-cell-img" alt="${row.label} ${col.label}">
+              <div if.bind="showAddOverlay(row.key, col.key, _loadTick)" class="preview-cell-overlay">add to texture</div>
+            </div>
           </template>
         </div>
       </div>
