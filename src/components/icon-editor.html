@@ -41,14 +41,86 @@
         </div>
 
         <template if.bind="diffuseUrl">
+          <div class="editor-layer-tabs">
+            <button click.trigger="setLayer('diffuse')" class="editor-layer-btn ${editorLayer === 'diffuse' ? 'editor-layer-btn-active' : ''}">Diffuse</button>
+            <button click.trigger="setLayer('normal')" class="editor-layer-btn ${editorLayer === 'normal' ? 'editor-layer-btn-active' : ''}">Normal</button>
+            <button click.trigger="setLayer('specular')" class="editor-layer-btn ${editorLayer === 'specular' ? 'editor-layer-btn-active' : ''}">Specular</button>
+          </div>
+
           <div class="editor-toolbar">
             <button click.trigger="setTool('pencil')" class="editor-tool-btn ${editorTool === 'pencil' ? 'editor-tool-btn-active' : ''}">Pencil</button>
-            <button click.trigger="setTool('eraser')" class="editor-tool-btn ${editorTool === 'eraser' ? 'editor-tool-btn-active' : ''}">Eraser</button>
+            <button if.bind="editorLayer === 'diffuse'" click.trigger="setTool('eraser')" class="editor-tool-btn ${editorTool === 'eraser' ? 'editor-tool-btn-active' : ''}">Eraser</button>
             <button click.trigger="setTool('eyedropper')" class="editor-tool-btn ${editorTool === 'eyedropper' ? 'editor-tool-btn-active' : ''}">Eyedropper</button>
-            <input type="color" value.bind="editorColor" class="editor-color-swatch">
-            <span class="editor-toolbar-spacer"></span>
+
+            <!-- Diffuse: plain color picker -->
+            <input if.bind="editorLayer === 'diffuse'" type="color" value.bind="editorColor" class="editor-color-swatch">
+
+            <!-- Normal: tangent tilt + AO + height-map generator -->
+            <template if.bind="editorLayer === 'normal'">
+              <label class="editor-slider-label">Tilt X
+                <input type="range" min="-1" max="1" step="0.05" value.bind="normalTiltX" class="editor-slider">
+                <span class="editor-slider-value">${normalTiltX}</span>
+              </label>
+              <label class="editor-slider-label">Tilt Y
+                <input type="range" min="-1" max="1" step="0.05" value.bind="normalTiltY" class="editor-slider">
+                <span class="editor-slider-value">${normalTiltY}</span>
+              </label>
+              <label class="editor-slider-label">AO
+                <input type="range" min="0" max="255" step="1" value.bind="normalAO" class="editor-slider">
+                <span class="editor-slider-value">${normalAO}</span>
+              </label>
+              <span class="editor-toolbar-spacer"></span>
+              <label class="editor-slider-label">Strength
+                <input type="range" min="0.5" max="10" step="0.5" value.bind="normalHeightStrength" class="editor-slider">
+                <span class="editor-slider-value">${normalHeightStrength}</span>
+              </label>
+              <button click.trigger="generateNormalFromHeight()" class="editor-tool-action" title="Standard Sobel height-to-normal generation, using the diffuse texture's luminance as the height source">
+                Generate from Height
+              </button>
+            </template>
+
+            <span if.bind="editorLayer !== 'specular'" class="editor-toolbar-spacer"></span>
             <button click.trigger="revertEditorChanges()" disabled.bind="!editorDirty" class="editor-tool-action">Revert</button>
             <button click.trigger="saveEditorChanges()" disabled.bind="!editorDirty" class="editor-tool-action editor-tool-action-save">Save</button>
+          </div>
+
+          <!-- Specular: smoothness + F0/metal + porosity/SSS + emission (own row, many controls) -->
+          <div if.bind="editorLayer === 'specular'" class="editor-toolbar editor-toolbar-secondary">
+            <div class="editor-spec-group">
+              <span class="editor-spec-group-label">Smoothness</span>
+              <input type="range" min="0" max="255" step="1" value.bind="specSmoothness" class="editor-slider">
+              <span class="editor-slider-value">${smoothnessPct()}%</span>
+            </div>
+
+            <div class="editor-spec-group">
+              <span class="editor-spec-group-label">F0 / Metal</span>
+              <button click.trigger="setSpecF0Mode('dielectric')" class="editor-tool-btn ${specF0Mode === 'dielectric' ? 'editor-tool-btn-active' : ''}">Dielectric</button>
+              <button click.trigger="setSpecF0Mode('metal')" class="editor-tool-btn ${specF0Mode === 'metal' ? 'editor-tool-btn-active' : ''}">Metal</button>
+              <button click.trigger="setSpecF0Mode('albedo')" class="editor-tool-btn ${specF0Mode === 'albedo' ? 'editor-tool-btn-active' : ''}">Albedo</button>
+
+              <template if.bind="specF0Mode === 'dielectric'">
+                <input type="range" min="0" max="229" step="1" value.bind="specF0Value" class="editor-slider">
+                <span class="editor-slider-value">${f0Pct()}%</span>
+              </template>
+              <select if.bind="specF0Mode === 'metal'" value.bind="specMetal" class="editor-select">
+                <option repeat.for="m of metalOptions" model.bind="m.value">${m.label}</option>
+              </select>
+            </div>
+
+            <div class="editor-spec-group">
+              <span class="editor-spec-group-label">Porosity / SSS</span>
+              <button click.trigger="setSpecPorousMode('porosity')" class="editor-tool-btn ${specPorousMode === 'porosity' ? 'editor-tool-btn-active' : ''}">Porosity</button>
+              <button click.trigger="setSpecPorousMode('sss')" class="editor-tool-btn ${specPorousMode === 'sss' ? 'editor-tool-btn-active' : ''}">SSS</button>
+              <input if.bind="specPorousMode === 'porosity'" type="range" min="0" max="64" step="1" value.bind="specBlueValue" class="editor-slider">
+              <input if.bind="specPorousMode === 'sss'" type="range" min="65" max="255" step="1" value.bind="specBlueValue" class="editor-slider">
+              <span class="editor-slider-value">${(specPorousMode === 'porosity' ? porosityPct() : sssPct())}%</span>
+            </div>
+
+            <div class="editor-spec-group">
+              <span class="editor-spec-group-label">Emission</span>
+              <input type="range" min="0" max="255" step="1" value.bind="specEmission" class="editor-slider">
+              <span class="editor-slider-value">${emissionPct() === null ? 'none' : emissionPct() + '%'}</span>
+            </div>
           </div>
 
           <div class="editor-canvas-wrap">

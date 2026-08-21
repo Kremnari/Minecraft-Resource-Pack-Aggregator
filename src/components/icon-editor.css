@@ -82,8 +82,48 @@
   @apply flex flex-col h-full;
 }
 
+.editor-layer-tabs {
+  @apply flex items-center gap-1 mb-2 flex-shrink-0;
+}
+
+.editor-layer-btn {
+  @apply px-3 py-1 rounded text-xs font-medium text-gray-400 border border-gray-700 hover:text-gray-200 hover:bg-gray-800;
+}
+
+.editor-layer-btn-active {
+  @apply bg-blue-900/40 text-blue-200 border-blue-700;
+}
+
 .editor-toolbar {
-  @apply flex items-center gap-1 pb-2 mb-2 border-b border-gray-700 flex-shrink-0;
+  @apply flex items-center flex-wrap gap-2 pb-2 mb-2 border-b border-gray-700 flex-shrink-0;
+}
+
+.editor-toolbar-secondary {
+  @apply flex-wrap gap-x-5 gap-y-2;
+}
+
+.editor-spec-group {
+  @apply flex items-center gap-1.5;
+}
+
+.editor-spec-group-label {
+  @apply text-[10px] text-gray-500 uppercase tracking-wide mr-1;
+}
+
+.editor-slider-label {
+  @apply flex items-center gap-1.5 text-[10px] text-gray-500;
+}
+
+.editor-slider {
+  @apply w-20 accent-blue-500;
+}
+
+.editor-slider-value {
+  @apply text-[10px] text-gray-400 w-9 text-right tabular-nums;
+}
+
+.editor-select {
+  @apply px-2 py-1 rounded bg-gray-700 border border-gray-600 text-gray-200 text-xs;
 }
 
 .editor-tool-btn {
