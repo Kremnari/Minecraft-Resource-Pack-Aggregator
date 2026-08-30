@@ -102,4 +102,51 @@ export class ComfyUIClient {
 
     return copy;
   }
+
+  async uploadImage(serverUrl, blob, filename) {
+    const form = new FormData();
+    form.append('image', blob, filename);
+    const res = await fetch(`${serverUrl.replace(/\/$/, '')}/upload/image`, { method: 'POST', body: form });
+    if (!res.ok) throw new Error(`Upload failed: HTTP ${res.status}`);
+    const data = await res.json();
+    return data.name;
+  }
+
+  async queuePrompt(serverUrl, promptJson, clientId) {
+    const res = await fetch(`${serverUrl.replace(/\/$/, '')}/prompt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: promptJson, client_id: clientId })
+    });
+    if (!res.ok) {
+      const body = await res.text();
+      throw new Error(`Queue failed: HTTP ${res.status} — ${body}`);
+    }
+    const data = await res.json();
+    return data.prompt_id;
+  }
+
+  /** Opens a progress websocket. onEvent receives each parsed JSON message
+   *  ComfyUI sends (status/progress/executed/etc). Returns a close() fn. */
+  watchProgress(serverUrl, clientId, onEvent) {
+    const wsUrl = serverUrl.replace(/^http/, 'ws').replace(/\/$/, '') + `/ws?clientId=${encodeURIComponent(clientId)}`;
+    const ws = new WebSocket(wsUrl);
+    ws.onmessage = (ev) => {
+      if (typeof ev.data !== 'string') return;  // binary preview frames — ignored in v1
+      try {
+        onEvent(JSON.parse(ev.data));
+      } catch {
+        // ignore malformed frame
+      }
+    };
+    ws.onerror = () => onEvent({ type: 'connection_error' });
+    return () => ws.close();
+  }
+
+  async fetchOutputImage(serverUrl, filename, subfolder, type) {
+    const params = new URLSearchParams({ filename, subfolder: subfolder ?? '', type: type ?? 'output' });
+    const res = await fetch(`${serverUrl.replace(/\/$/, '')}/view?${params}`);
+    if (!res.ok) throw new Error(`Fetch image failed: HTTP ${res.status}`);
+    return await res.blob();
+  }
 }
