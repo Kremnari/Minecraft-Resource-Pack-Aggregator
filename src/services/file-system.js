@@ -61,6 +61,17 @@ export class FileSystemService {
     return handle;
   }
 
+  /** Prompt user to pick a save target, optionally restricted to given extensions */
+  async pickSaveFile(id, suggestedName, extensions = []) {
+    return await window.showSaveFilePicker({
+      id,
+      suggestedName,
+      types: extensions.length
+        ? [{ description: extensions.join(', '), accept: { 'application/octet-stream': extensions } }]
+        : undefined
+    });
+  }
+
   /** Walk a DirectoryHandle recursively, yielding { path, handle } for each file */
   async *walkDirectory(dirHandle, prefix = '') {
     for await (const [name, handle] of dirHandle.entries()) {
