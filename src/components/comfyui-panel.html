@@ -23,5 +23,13 @@
     </select>
   </div>
 
+  <div class="comfyui-params" if.bind="exposedParams.length">
+    <div class="comfyui-param" repeat.for="p of exposedParams">
+      <label class="comfyui-field-label">${p.title}: ${p.inputKey}</label>
+      <input if.bind="p.type === 'text'" type="text" value.bind="p.value" change.trigger="saveParamValue(p)" class="input-field comfyui-input">
+      <input if.bind="p.type === 'number'" type="number" value.bind="p.value" change.trigger="saveParamValue(p)" class="input-field comfyui-input">
+    </div>
+  </div>
+
   <span if.bind="errorMessage" class="comfyui-error">${errorMessage}</span>
 </div>

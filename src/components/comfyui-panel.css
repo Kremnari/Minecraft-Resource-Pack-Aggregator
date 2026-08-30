@@ -31,3 +31,11 @@
 .comfyui-error {
   @apply text-red-400 text-xs;
 }
+
+.comfyui-params {
+  @apply flex flex-col gap-2 border-t border-gray-700 pt-2;
+}
+
+.comfyui-param {
+  @apply flex flex-col gap-1;
+}

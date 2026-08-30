@@ -10,6 +10,7 @@ export class ComfyuiPanel {
 
   workflowFiles = [];          // [{ name, promptJson, error }]
   selectedWorkflowName = null;
+  exposedParams = [];          // [{ title, nodeId, inputKey, currentValue, type, value }]
   errorMessage = '';
 
   get serverUrl() {
@@ -65,5 +66,21 @@ export class ComfyuiPanel {
     const entry = this.workflowFiles.find(w => w.name === name);
     if (!entry || entry.error) return;
     this.selectedWorkflowName = name;
+
+    const saved = this.store.project.comfyui?.workflow_params?.[name] ?? {};
+    const params = this._client.extractExposedParams(entry.promptJson);
+    for (const p of params) {
+      const key = `${p.title}.${p.inputKey}`;
+      p.value = key in saved ? saved[key] : p.currentValue;
+    }
+    this.exposedParams = params;
+  }
+
+  saveParamValue(p) {
+    const name = this.selectedWorkflowName;
+    this.store.project.comfyui ??= { server_url: '', workflow_dir_name: null, workflow_params: {} };
+    this.store.project.comfyui.workflow_params[name] ??= {};
+    this.store.project.comfyui.workflow_params[name][`${p.title}.${p.inputKey}`] = p.value;
+    this.store.markDirty();
   }
 }
