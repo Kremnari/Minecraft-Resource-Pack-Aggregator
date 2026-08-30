@@ -75,4 +75,31 @@ export class ComfyUIClient {
 
     return params;
   }
+
+  /**
+   * Returns a deep copy of promptJson with paramValues
+   * ({ "<title>.<inputKey>": value }) applied by title+inputKey. Link
+   * inputs are never targets here (extractExposedParams never produces
+   * keys for them), so this never overwrites a graph wire.
+   */
+  applyParams(promptJson, paramValues) {
+    const copy = JSON.parse(JSON.stringify(promptJson));
+    const titleToNodeId = new Map();
+    for (const [nodeId, node] of Object.entries(copy)) {
+      const title = node._meta?.title;
+      if (title && !titleToNodeId.has(title)) titleToNodeId.set(title, nodeId);
+    }
+
+    for (const [key, value] of Object.entries(paramValues)) {
+      const dot = key.indexOf('.');
+      if (dot === -1) continue;
+      const title = key.slice(0, dot);
+      const inputKey = key.slice(dot + 1);
+      const nodeId = titleToNodeId.get(title);
+      if (nodeId === undefined) continue;
+      copy[nodeId].inputs[inputKey] = value;
+    }
+
+    return copy;
+  }
 }
