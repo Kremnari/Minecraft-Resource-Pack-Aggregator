@@ -29,7 +29,8 @@ export class ComfyUIClient {
     }
 
     for (const [nodeId, node] of Object.entries(data)) {
-      if (!node || typeof node !== 'object' || typeof node.class_type !== 'string' || typeof node.inputs !== 'object') {
+      if (!node || typeof node !== 'object' || typeof node.class_type !== 'string' ||
+          typeof node.inputs !== 'object' || node.inputs === null || Array.isArray(node.inputs)) {
         throw new Error(`Not a ComfyUI API-format workflow (node "${nodeId}" is missing class_type/inputs)`);
       }
     }
