@@ -12,6 +12,7 @@ export class ProjectStore {
   outputPackHandle    = null;
   externalRPackHandles = [];
   vanillaJarHandle    = null;
+  comfyuiWorkflowDirHandle = null;
 
   // ── Scanned data (built at load time) ────────────────────────────────
   modIndex   = new Map();  // modid → { jarName, jarHandle, textures: Set<path> }
@@ -24,7 +25,8 @@ export class ProjectStore {
     external_rpack_dirs: [],
     vanilla_jar_name: null,
     path_remaps: {},
-    assets: {}
+    assets: {},
+    comfyui: { server_url: '', workflow_dir_name: null, workflow_params: {} }
   };
 
   // ── UI navigation state ───────────────────────────────────────────────
