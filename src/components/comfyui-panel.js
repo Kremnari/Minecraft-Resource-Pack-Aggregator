@@ -78,6 +78,7 @@ export class ComfyuiPanel {
 
   saveParamValue(p) {
     const name = this.selectedWorkflowName;
+    if (p.type === 'number') p.value = Number(p.value);
     this.store.project.comfyui ??= { server_url: '', workflow_dir_name: null, workflow_params: {} };
     this.store.project.comfyui.workflow_params[name] ??= {};
     this.store.project.comfyui.workflow_params[name][`${p.title}.${p.inputKey}`] = p.value;
