@@ -173,9 +173,15 @@ host element, carrying the reserved-column layout role directly (i.e. the
 rather than wrapping it in an extra div). As currently styled
 (`my-app.css:90-92`, `flex-shrink-0 overflow-hidden w-0`) this slot renders
 at **zero width**, i.e. effectively hidden — it is not merely empty.
-Widening it is part of this spec's scope: set it to a fixed `19vw` (matching
-`mod-list`'s width) rather than `w-0`; `icon-selector-panel`, the remaining
-`flex-1` sibling in that row, absorbs the difference. Contents:
+Widening it is part of this spec's scope. A fixed width (e.g. matching
+`mod-list`'s `19vw`) was considered and rejected during planning: `mod-list`
+(`19vw`) + `.center-column` (`59vw`) already claim `78vw` of the row, leaving
+only `22vw` non-fixed today, all of it currently absorbed by
+`icon-selector-panel` (`flex-1`); carving a fixed slice out of that for
+`comfyui-panel` would crush `icon-selector-panel` to a few percent of the
+viewport. Instead, `comfyui-panel` uses `flex-1` (no fixed width), matching
+`icon-selector-panel`'s own rule exactly, so the two of them split the same
+`22vw` evenly. Contents:
 
 - Server URL input (bound to `store.project.comfyui.server_url`,
   `markDirty()` on change)

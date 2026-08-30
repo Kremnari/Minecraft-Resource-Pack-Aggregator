@@ -585,7 +585,7 @@ comfyui-panel {
 }
 ```
 
-(No `width` — `flex-1` lets it and `icon-selector-panel` divide the remaining space evenly, same mechanism already used between `icon-nav`/`icon-selector` in `.center-lower`.)
+(No `width` — matching `icon-selector-panel`'s own rule exactly, `flex-1` on both means they divide the remaining space evenly, i.e. a 1:1 split. This is not the same ratio as `icon-nav`/`icon-selector` in `.center-lower`, which are `flex: 1`/`flex: 2` — a deliberate 1:2 split for a different pair of panels; don't copy that ratio here.)
 
 - [ ] **Step 6: Lint and build**
 
