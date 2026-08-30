@@ -35,6 +35,10 @@ icon-selector-panel {
   @apply block flex-1 overflow-hidden;
 }
 
+comfyui-panel {
+  @apply block flex-1 overflow-hidden border-l border-gray-700;
+}
+
 icon-editor {
   @apply block flex-1 overflow-hidden;
 }
@@ -85,10 +89,6 @@ icon-editor {
   @apply flex overflow-hidden;
 
   flex: 0 0 39vh;
-}
-
-.right-column-reserved {
-  @apply flex-shrink-0 overflow-hidden w-0;
 }
 
 /* ── Shared primitives (identical patterns repeated verbatim across components) ── */

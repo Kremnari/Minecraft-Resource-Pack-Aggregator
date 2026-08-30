@@ -1,0 +1,33 @@
+@reference "tailwindcss";
+
+.comfyui-root {
+  @apply flex flex-col gap-3 p-3 h-full overflow-y-auto;
+}
+
+.comfyui-header {
+  @apply mb-1;
+}
+
+.comfyui-field {
+  @apply flex flex-col gap-1;
+}
+
+.comfyui-field-label {
+  @apply text-xs text-gray-400;
+}
+
+.comfyui-input {
+  @apply w-full;
+}
+
+.btn-comfyui-folder {
+  @apply px-3 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white text-xs self-start;
+}
+
+.comfyui-dir-hint {
+  @apply text-[10px] text-gray-500 ml-2;
+}
+
+.comfyui-error {
+  @apply text-red-400 text-xs;
+}

@@ -1,0 +1,69 @@
+import { resolve } from 'aurelia';
+import { ProjectStore } from '../services/project-store';
+import { FileSystemService } from '../services/file-system';
+import { ComfyUIClient } from '../services/comfyui-client';
+
+export class ComfyuiPanel {
+  store   = resolve(ProjectStore);
+  _fs     = resolve(FileSystemService);
+  _client = resolve(ComfyUIClient);
+
+  workflowFiles = [];          // [{ name, promptJson, error }]
+  selectedWorkflowName = null;
+  errorMessage = '';
+
+  get serverUrl() {
+    return this.store.project.comfyui?.server_url ?? '';
+  }
+
+  set serverUrl(value) {
+    this.store.project.comfyui ??= { server_url: '', workflow_dir_name: null, workflow_params: {} };
+    this.store.project.comfyui.server_url = value;
+    this.store.markDirty();
+  }
+
+  get workflowDirName() {
+    return this.store.project.comfyui?.workflow_dir_name ?? null;
+  }
+
+  async pickWorkflowFolder() {
+    this.errorMessage = '';
+    try {
+      const handle = await this._fs.pickDirectory('comfyui-workflows', 'read');
+      this.store.comfyuiWorkflowDirHandle = handle;
+      this.store.project.comfyui ??= { server_url: '', workflow_dir_name: null, workflow_params: {} };
+      this.store.project.comfyui.workflow_dir_name = handle.name;
+      this.store.markDirty();
+      await this._loadWorkflowFiles();
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        console.error('Failed to pick ComfyUI workflow folder:', e);
+        this.errorMessage = e.message;
+      }
+    }
+  }
+
+  async _loadWorkflowFiles() {
+    const dir = this.store.comfyuiWorkflowDirHandle;
+    if (!dir) return;
+
+    const files = [];
+    for await (const { path, handle } of this._fs.walkDirectory(dir)) {
+      if (!path.endsWith('.json')) continue;
+      const text = await this._fs.readText(handle);
+      try {
+        const promptJson = this._client.parseWorkflowFile(text);
+        files.push({ name: path, promptJson, error: null });
+      } catch (e) {
+        files.push({ name: path, promptJson: null, error: e.message });
+      }
+    }
+    this.workflowFiles = files.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  selectWorkflow(name) {
+    const entry = this.workflowFiles.find(w => w.name === name);
+    if (!entry || entry.error) return;
+    this.selectedWorkflowName = name;
+  }
+}

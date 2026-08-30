@@ -1,0 +1,27 @@
+<import from="./comfyui-panel.css">
+
+<div class="comfyui-root">
+  <div class="comfyui-header panel-title">ComfyUI</div>
+
+  <div class="comfyui-field">
+    <label class="comfyui-field-label">Server URL</label>
+    <input type="text" value.bind="serverUrl" placeholder="http://192.168.1.x:8188" class="input-field comfyui-input">
+  </div>
+
+  <div class="comfyui-field">
+    <button click.trigger="pickWorkflowFolder()" class="btn-comfyui-folder">Select Workflow Folder</button>
+    <span if.bind="workflowDirName" class="comfyui-dir-hint">${workflowDirName}</span>
+  </div>
+
+  <div class="comfyui-field" if.bind="workflowFiles.length">
+    <label class="comfyui-field-label">Workflow</label>
+    <select value.bind="selectedWorkflowName" change.trigger="selectWorkflow(selectedWorkflowName)" class="input-field comfyui-input">
+      <option value="" disabled>Select a workflow&hellip;</option>
+      <option repeat.for="f of workflowFiles" model.bind="f.name" disabled.bind="!!f.error">
+        ${f.name}${f.error ? ' (not an API export)' : ''}
+      </option>
+    </select>
+  </div>
+
+  <span if.bind="errorMessage" class="comfyui-error">${errorMessage}</span>
+</div>
