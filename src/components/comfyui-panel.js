@@ -84,4 +84,41 @@ export class ComfyuiPanel {
     this.store.project.comfyui.workflow_params[name][`${p.title}.${p.inputKey}`] = p.value;
     this.store.markDirty();
   }
+
+  // ── Drop zone for image-typed params ──────────────────────────────────
+
+  imageDragOverKey = null;   // `${title}.${inputKey}` of the field currently being dragged over
+
+  paramDragover(event, p) {
+    event.preventDefault();
+    this.imageDragOverKey = `${p.title}.${p.inputKey}`;
+  }
+
+  paramDragleave() {
+    this.imageDragOverKey = null;
+  }
+
+  async paramDrop(event, p) {
+    event.preventDefault();
+    this.imageDragOverKey = null;
+    const file = event.dataTransfer.files?.[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    await this._uploadParamImage(p, file);
+  }
+
+  async _uploadParamImage(p, file) {
+    const serverUrl = this.serverUrl;
+    if (!serverUrl) {
+      this.errorMessage = 'Set a Server URL before uploading an image.';
+      return;
+    }
+    try {
+      const uploadedName = await this._client.uploadImage(serverUrl, file, file.name);
+      p.value = uploadedName;
+      this.saveParamValue(p);
+    } catch (e) {
+      console.error('Failed to upload image to ComfyUI:', e);
+      this.errorMessage = e.message;
+    }
+  }
 }

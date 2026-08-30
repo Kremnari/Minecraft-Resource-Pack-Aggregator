@@ -39,3 +39,11 @@
 .comfyui-param {
   @apply flex flex-col gap-1;
 }
+
+.comfyui-dropzone {
+  @apply border border-dashed border-gray-600 rounded p-3 text-xs text-gray-400 text-center;
+}
+
+.comfyui-dropzone-active {
+  @apply border-blue-500 text-blue-300 bg-blue-950/30;
+}

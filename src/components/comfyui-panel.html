@@ -28,6 +28,14 @@
       <label class="comfyui-field-label">${p.title}: ${p.inputKey}</label>
       <input if.bind="p.type === 'text'" type="text" value.bind="p.value" change.trigger="saveParamValue(p)" class="input-field comfyui-input">
       <input if.bind="p.type === 'number'" type="number" value.bind="p.value" change.trigger="saveParamValue(p)" class="input-field comfyui-input">
+      <div if.bind="p.type === 'image'"
+        class="comfyui-dropzone ${imageDragOverKey === (p.title + '.' + p.inputKey) ? 'comfyui-dropzone-active' : ''}"
+        dragover.trigger="paramDragover($event, p)"
+        dragleave.trigger="paramDragleave()"
+        drop.trigger="paramDrop($event, p)">
+        <span if.bind="p.value">${p.value}</span>
+        <span if.bind="!p.value">Drop an image here</span>
+      </div>
     </div>
   </div>
 
