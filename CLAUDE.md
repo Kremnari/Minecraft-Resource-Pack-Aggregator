@@ -51,7 +51,7 @@ A single-user, browser-based (Chrome-only) tool for curating Minecraft resource 
 - **CSS:** Tailwind CSS utility classes
 - **Target browser:** Google Chrome only (requires File System Access API)
 - **Zip:** JSZip (standard zip, no exotic options needed)
-- **No fetch/HTTP requests** — everything is local file I/O via File System Access API
+- **No fetch/HTTP requests, with one deliberate exception:** `ComfyUIClient` (`src/services/comfyui-client.js`) talks to a user-configured, locally-running ComfyUI server over `fetch`/`WebSocket` — agreed as an explicit carve-out (2026-08-30) on the basis that the target is a local LAN service, not a third-party/external API. Everything else remains local file I/O via File System Access API — see `docs/superpowers/specs/2026-08-30-comfyui-foundation-design.md`.
 
 ---
 
@@ -278,7 +278,7 @@ this.autosaveIntervalMs = 10 * 60 * 1000; // changeable at runtime
 ## Known Constraints & Non-Goals (current scope)
 
 - Single user — no auth, no sharing, no collaboration features
-- No HTTP requests, no CDN, no external APIs
+- No HTTP requests, no CDN, no external APIs — except `ComfyUIClient`'s deliberate, explicit exception for talking to a user's local ComfyUI server (see Tech Stack above)
 - No support for 1.13+ asset paths (unified `item/` folder) in this version
 - Entity/GUI/sound/lang assets not previewed — bulk-included from rpack_order
 - Only the first rPack zip containing `pack_project.json` is loaded as the active project

@@ -530,7 +530,7 @@ path but calls `PackBuilderService.buildZip()` instead.
 - Do not add a router — all navigation is state-driven via `ProjectStore`
 - Do not add a bundler/build step — CDN imports only
 - Do not use `localStorage`, `sessionStorage`, or `indexedDB`
-- Do not use `fetch` or `XMLHttpRequest`
+- Do not use `fetch` or `XMLHttpRequest`, except inside `ComfyUIClient` (`src/services/comfyui-client.js`) — a deliberate, explicit exception for talking to a user-configured local ComfyUI server; see `docs/superpowers/specs/2026-08-30-comfyui-foundation-design.md`
 - Aurelia 2 DI: use `resolve(ServiceClass)` inside custom elements,
   constructor injection in services
 - JSZip: always `await jszip.loadAsync(buffer)` before accessing `.files`
