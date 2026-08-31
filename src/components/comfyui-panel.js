@@ -19,6 +19,7 @@ export class ComfyuiPanel {
   _closeWs = null;
   outputImage = null;   // { filename, subfolder, type } once available
   outputImageUrl = null;   // object URL for <img src>
+  _outputBlob = null;
 
   attached() {
     this._clientId = crypto.randomUUID();
@@ -192,9 +193,8 @@ export class ComfyuiPanel {
     if (ev.type === 'executed' && ev.data?.prompt_id === promptId) {
       const images = ev.data.output?.images;
       if (images?.length) {
-        this.outputImage = images[0];
         try {
-          await this._loadOutputImagePreview();
+          await this._loadOutputImagePreview(images[0]);
         } catch (e) {
           console.error('Failed to fetch ComfyUI output image:', e);
           this.errorMessage = e.message;
@@ -211,11 +211,10 @@ export class ComfyuiPanel {
     }
   }
 
-  async _loadOutputImagePreview() {
+  async _loadOutputImagePreview(image) {
+    const blob = await this._client.fetchOutputImage(this.serverUrl, image.filename, image.subfolder, image.type);
     if (this.outputImageUrl) URL.revokeObjectURL(this.outputImageUrl);
-    const blob = await this._client.fetchOutputImage(
-      this.serverUrl, this.outputImage.filename, this.outputImage.subfolder, this.outputImage.type
-    );
+    this.outputImage = image;
     this.outputImageUrl = URL.createObjectURL(blob);
     this._outputBlob = blob;
   }
