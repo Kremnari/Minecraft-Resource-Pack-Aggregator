@@ -18,6 +18,7 @@ export class ComfyuiPanel {
   progressText = '';
   _closeWs = null;
   outputImage = null;   // { filename, subfolder, type } once available
+  outputImageUrl = null;   // object URL for <img src>
 
   attached() {
     this._clientId = crypto.randomUUID();
@@ -25,6 +26,7 @@ export class ComfyuiPanel {
 
   detached() {
     this._closeWs?.();
+    if (this.outputImageUrl) URL.revokeObjectURL(this.outputImageUrl);
   }
 
   get serverUrl() {
@@ -169,7 +171,7 @@ export class ComfyuiPanel {
     }
   }
 
-  _onProgressEvent(ev, promptId) {
+  async _onProgressEvent(ev, promptId) {
     if (ev.type === 'connection_error') {
       this.errorMessage = 'Lost connection to ComfyUI websocket.';
       this.isRunning = false;
@@ -190,7 +192,13 @@ export class ComfyuiPanel {
     if (ev.type === 'executed' && ev.data?.prompt_id === promptId) {
       const images = ev.data.output?.images;
       if (images?.length) {
-        this.outputImage = images[0];   // { filename, subfolder, type }
+        this.outputImage = images[0];
+        try {
+          await this._loadOutputImagePreview();
+        } catch (e) {
+          console.error('Failed to fetch ComfyUI output image:', e);
+          this.errorMessage = e.message;
+        }
       }
       this.isRunning = false;
       this.progressText = 'Done';
@@ -200,6 +208,30 @@ export class ComfyuiPanel {
       this.errorMessage = ev.data.exception_message ?? 'ComfyUI reported an execution error.';
       this.isRunning = false;
       this._closeWs?.();
+    }
+  }
+
+  async _loadOutputImagePreview() {
+    if (this.outputImageUrl) URL.revokeObjectURL(this.outputImageUrl);
+    const blob = await this._client.fetchOutputImage(
+      this.serverUrl, this.outputImage.filename, this.outputImage.subfolder, this.outputImage.type
+    );
+    this.outputImageUrl = URL.createObjectURL(blob);
+    this._outputBlob = blob;
+  }
+
+  async saveOutputToDisk() {
+    if (!this._outputBlob) return;
+    try {
+      const handle = await this._fs.pickSaveFile('comfyui-output', this.outputImage.filename, ['.png']);
+      const writable = await handle.createWritable();
+      await writable.write(this._outputBlob);
+      await writable.close();
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        console.error('Failed to save ComfyUI output:', e);
+        this.errorMessage = e.message;
+      }
     }
   }
 }

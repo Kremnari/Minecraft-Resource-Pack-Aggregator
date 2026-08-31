@@ -55,3 +55,17 @@
 .comfyui-progress {
   @apply text-xs text-gray-400;
 }
+
+.comfyui-result {
+  @apply flex flex-col gap-2 border-t border-gray-700 pt-2;
+}
+
+.comfyui-result-img {
+  @apply w-full rounded border border-gray-700;
+
+  image-rendering: pixelated;
+}
+
+.btn-comfyui-save {
+  @apply px-3 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white text-xs self-start;
+}

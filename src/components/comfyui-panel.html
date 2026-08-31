@@ -44,5 +44,10 @@
   </button>
   <span if.bind="progressText" class="comfyui-progress">${progressText}</span>
 
+  <div class="comfyui-result" if.bind="outputImageUrl">
+    <img src.bind="outputImageUrl" class="comfyui-result-img" alt="ComfyUI output">
+    <button click.trigger="saveOutputToDisk()" class="btn-comfyui-save">Save to disk</button>
+  </div>
+
   <span if.bind="errorMessage" class="comfyui-error">${errorMessage}</span>
 </div>
