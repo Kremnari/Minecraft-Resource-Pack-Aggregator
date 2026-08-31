@@ -107,6 +107,7 @@ export class ComfyuiPanel {
   }
 
   async _uploadParamImage(p, file) {
+    this.errorMessage = '';
     const serverUrl = this.serverUrl;
     if (!serverUrl) {
       this.errorMessage = 'Set a Server URL before uploading an image.';
