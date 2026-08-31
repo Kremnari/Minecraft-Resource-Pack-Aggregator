@@ -47,3 +47,11 @@
 .comfyui-dropzone-active {
   @apply border-blue-500 text-blue-300 bg-blue-950/30;
 }
+
+.btn-comfyui-run {
+  @apply px-3 py-1.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-xs disabled:opacity-40 disabled:hover:bg-emerald-700;
+}
+
+.comfyui-progress {
+  @apply text-xs text-gray-400;
+}

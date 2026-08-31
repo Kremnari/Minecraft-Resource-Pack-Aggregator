@@ -13,6 +13,20 @@ export class ComfyuiPanel {
   exposedParams = [];          // [{ title, nodeId, inputKey, currentValue, type, value }]
   errorMessage = '';
 
+  _clientId = null;
+  isRunning = false;
+  progressText = '';
+  _closeWs = null;
+  outputImage = null;   // { filename, subfolder, type } once available
+
+  attached() {
+    this._clientId = crypto.randomUUID();
+  }
+
+  detached() {
+    this._closeWs?.();
+  }
+
   get serverUrl() {
     return this.store.project.comfyui?.server_url ?? '';
   }
@@ -120,6 +134,68 @@ export class ComfyuiPanel {
     } catch (e) {
       console.error('Failed to upload image to ComfyUI:', e);
       this.errorMessage = e.message;
+    }
+  }
+
+  // ── Run / progress tracking ───────────────────────────────────────────
+
+  async run() {
+    const entry = this.workflowFiles.find(w => w.name === this.selectedWorkflowName);
+    if (!entry || !this.serverUrl) return;
+
+    this.errorMessage = '';
+    this.outputImage = null;
+    this.isRunning = true;
+    this.progressText = 'Queuing...';
+
+    try {
+      const paramValues = {};
+      for (const p of this.exposedParams) paramValues[`${p.title}.${p.inputKey}`] = p.value;
+      const finalPrompt = this._client.applyParams(entry.promptJson, paramValues);
+
+      const promptId = await this._client.queuePrompt(this.serverUrl, finalPrompt, this._clientId);
+      this.progressText = `Queued (${promptId})`;
+
+      this._closeWs?.();
+      this._closeWs = this._client.watchProgress(this.serverUrl, this._clientId, (ev) => this._onProgressEvent(ev, promptId));
+    } catch (e) {
+      console.error('ComfyUI run failed:', e);
+      this.errorMessage = e.message;
+      this.isRunning = false;
+    }
+  }
+
+  _onProgressEvent(ev, promptId) {
+    if (ev.type === 'connection_error') {
+      this.errorMessage = 'Lost connection to ComfyUI websocket.';
+      this.isRunning = false;
+      return;
+    }
+    if (ev.type === 'status') {
+      this.progressText = 'Connected, waiting for job...';
+      return;
+    }
+    if (ev.type === 'progress_state' && ev.data?.prompt_id === promptId) {
+      const nodes = ev.data.nodes ?? {};
+      const running = Object.values(nodes).find(n => n.state === 'running');
+      if (running) {
+        this.progressText = `Running node ${running.node_id}: ${running.value}/${running.max}`;
+      }
+      return;
+    }
+    if (ev.type === 'executed' && ev.data?.prompt_id === promptId) {
+      const images = ev.data.output?.images;
+      if (images?.length) {
+        this.outputImage = images[0];   // { filename, subfolder, type }
+      }
+      this.isRunning = false;
+      this.progressText = 'Done';
+      this._closeWs?.();
+    }
+    if (ev.type === 'execution_error' && ev.data?.prompt_id === promptId) {
+      this.errorMessage = ev.data.exception_message ?? 'ComfyUI reported an execution error.';
+      this.isRunning = false;
+      this._closeWs?.();
     }
   }
 }

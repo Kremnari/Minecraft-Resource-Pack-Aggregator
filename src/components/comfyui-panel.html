@@ -39,5 +39,10 @@
     </div>
   </div>
 
+  <button click.trigger="run()" disabled.bind="isRunning || !selectedWorkflowName" class="btn-comfyui-run">
+    ${isRunning ? 'Running…' : 'Run'}
+  </button>
+  <span if.bind="progressText" class="comfyui-progress">${progressText}</span>
+
   <span if.bind="errorMessage" class="comfyui-error">${errorMessage}</span>
 </div>
