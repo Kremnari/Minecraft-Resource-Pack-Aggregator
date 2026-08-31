@@ -131,6 +131,7 @@ export class ComfyUIClient {
   watchProgress(serverUrl, clientId, onEvent) {
     const wsUrl = serverUrl.replace(/^http/, 'ws').replace(/\/$/, '') + `/ws?clientId=${encodeURIComponent(clientId)}`;
     const ws = new WebSocket(wsUrl);
+    let closedByCaller = false;
     ws.onmessage = (ev) => {
       if (typeof ev.data !== 'string') return;  // binary preview frames — ignored in v1
       try {
@@ -140,7 +141,13 @@ export class ComfyUIClient {
       }
     };
     ws.onerror = () => onEvent({ type: 'connection_error' });
-    return () => ws.close();
+    ws.onclose = () => {
+      if (!closedByCaller) onEvent({ type: 'connection_error' });
+    };
+    return () => {
+      closedByCaller = true;
+      ws.close();
+    };
   }
 
   async fetchOutputImage(serverUrl, filename, subfolder, type) {

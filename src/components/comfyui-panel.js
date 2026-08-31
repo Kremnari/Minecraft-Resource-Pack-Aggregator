@@ -141,7 +141,11 @@ export class ComfyuiPanel {
 
   async run() {
     const entry = this.workflowFiles.find(w => w.name === this.selectedWorkflowName);
-    if (!entry || !this.serverUrl) return;
+    if (!entry) return;
+    if (!this.serverUrl) {
+      this.errorMessage = 'Set a Server URL before running a workflow.';
+      return;
+    }
 
     this.errorMessage = '';
     this.outputImage = null;
