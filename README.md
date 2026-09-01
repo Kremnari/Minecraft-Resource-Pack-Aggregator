@@ -1,61 +1,15 @@
-# mc-rp-agg
+# Minecraft Resource Pack Aggregator — `bulk-included` reference branch
 
-This project is bootstrapped by [aurelia/new](https://github.com/aurelia/new).
+This branch is a **frozen reference point**, not active development. It captures the tool's behavior at the same baseline as `master`, before that behavior changes.
 
-## Quick start
+## What "bulk-included" means
 
-    npm install
-    npm start
+Non-PNG assets — `.properties` CTM/connected-texture files, sounds, lang files, models, and anything else under an asset namespace that isn't `textures/**/*.png` — are **bulk-included** from whichever resource pack is highest-priority in `rpack_order`, with no per-asset resolution. The whole file comes along as-is from that one pack; there's no mixing sources at the individual-file level for these asset types the way there already is for PNG textures.
 
+This is adequate for simple assets, but breaks down for anything that references *other* files by name within the same pack — the clearest case being CTM (Connected Textures) `.properties` files, where a `renderLayer=` overlay file is semantically paired with a base file for the same block, and mixing base/overlay from different source packs isn't something the bulk-include model can express.
 
-## TailwindCSS Integration
+This branch exists so that mechanic's exact pre-change behavior stays inspectable and buildable, as work on a real per-asset mechanic for these file types proceeds on other branches.
 
-This project includes TailwindCSS for utility-first CSS styling. TailwindCSS allows you to rapidly build custom user interfaces using low-level utility classes.
+## Everything else
 
-### Using TailwindCSS
-
-TailwindCSS is automatically configured and ready to use. You can use any TailwindCSS utility classes in your HTML templates and components.
-
-Example:
-```html
-<div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden">
-  <div class="p-8">
-    <h1 class="text-2xl font-bold text-gray-900">Hello TailwindCSS!</h1>
-    <p class="text-gray-600">Build amazing UIs with utility classes.</p>
-  </div>
-</div>
-```
-
-### Customizing TailwindCSS
-
-To customize your TailwindCSS configuration, create a `tailwind.config.js` file in your project root:
-
-```js
-module.exports = {
-  theme: {
-    extend: {
-      colors: {
-        'brand-blue': '#1fb6ff',
-        'brand-purple': '#7e5bef',
-      },
-    },
-  },
-  plugins: [],
-}
-```
-
-### TailwindCSS Resources
-
-- [TailwindCSS Documentation](https://tailwindcss.com/docs)
-- [TailwindCSS Cheat Sheet](https://tailwindcomponents.com/cheatsheet/)
-- [Tailwind Components](https://tailwindui.com/)
-
-## Start dev web server
-
-    npm start
-
-## Build the app in production mode
-
-    npm run build
-
-
+Same as `master` at the point this branch diverged — see that branch's README for the general project description, quick start, and tech stack.
