@@ -1,61 +1,17 @@
-# mc-rp-agg
+# Minecraft Resource Pack Aggregator — `feature/comfyui-foundation` (active development)
 
-This project is bootstrapped by [aurelia/new](https://github.com/aurelia/new).
+This is the active development branch. It builds on the `master` baseline (multi-pack texture curation) and adds the foundation for AI-assisted texture generation via a locally-running [ComfyUI](https://github.com/comfyanonymous/ComfyUI) server.
 
-## Quick start
+## Where this is heading
 
-    npm install
-    npm start
+The longer-term direction is to shift from purely *aggregating* other resource packs toward building an original resource-pack style, generated through ComfyUI, using other packs primarily as visual reference points rather than direct texture sources. This branch is the first step: the plumbing to actually talk to ComfyUI, run a workflow, and get an image back.
 
+## What's here so far
 
-## TailwindCSS Integration
+- **`ComfyUIClient`** (`src/services/comfyui-client.js`) — parses ComfyUI's API-format workflow exports, extracts adjustable parameters from titled nodes, applies overrides, and talks to a ComfyUI server over `fetch`/`WebSocket` (upload an image, queue a prompt, track progress, fetch the result). This is the one deliberate, explicit exception to the project's otherwise strict no-network-requests rule — see `CLAUDE.md` for the reasoning.
+- **`<comfyui-panel>`** (`src/components/comfyui-panel.*`) — a new UI panel: configure a server URL, pick a folder of exported workflows, adjust a workflow's exposed parameters (including drag-and-drop image inputs), run it, and save the result to disk.
+- Full design history in `docs/superpowers/specs/2026-08-30-comfyui-foundation-design.md` and `docs/superpowers/plans/2026-08-30-comfyui-foundation.md`.
 
-This project includes TailwindCSS for utility-first CSS styling. TailwindCSS allows you to rapidly build custom user interfaces using low-level utility classes.
+## Everything else
 
-### Using TailwindCSS
-
-TailwindCSS is automatically configured and ready to use. You can use any TailwindCSS utility classes in your HTML templates and components.
-
-Example:
-```html
-<div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden">
-  <div class="p-8">
-    <h1 class="text-2xl font-bold text-gray-900">Hello TailwindCSS!</h1>
-    <p class="text-gray-600">Build amazing UIs with utility classes.</p>
-  </div>
-</div>
-```
-
-### Customizing TailwindCSS
-
-To customize your TailwindCSS configuration, create a `tailwind.config.js` file in your project root:
-
-```js
-module.exports = {
-  theme: {
-    extend: {
-      colors: {
-        'brand-blue': '#1fb6ff',
-        'brand-purple': '#7e5bef',
-      },
-    },
-  },
-  plugins: [],
-}
-```
-
-### TailwindCSS Resources
-
-- [TailwindCSS Documentation](https://tailwindcss.com/docs)
-- [TailwindCSS Cheat Sheet](https://tailwindcomponents.com/cheatsheet/)
-- [Tailwind Components](https://tailwindui.com/)
-
-## Start dev web server
-
-    npm start
-
-## Build the app in production mode
-
-    npm run build
-
-
+Same baseline as `master` — see that branch's README for the general project description, quick start, and tech stack. The `bulk-included` branch is a frozen reference point for the pre-existing non-PNG-asset handling this branch's later work is expected to move away from.
