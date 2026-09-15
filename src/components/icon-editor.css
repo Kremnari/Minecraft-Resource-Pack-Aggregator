@@ -82,6 +82,11 @@
   @apply flex items-center justify-center h-full text-gray-600 text-sm;
 }
 
+.ctm-combine-view,
+.ctm-properties-view {
+  @apply h-full;
+}
+
 .editor-view {
   @apply flex flex-col h-full;
 }
