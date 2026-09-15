@@ -1,3 +1,5 @@
+<import from="./ctm-combine">
+<import from="./ctm-properties">
 <div class="editor-root">
   <div if.bind="!store.selectedAssetKey" class="empty-state">
     Select an icon to edit
@@ -8,6 +10,8 @@
       <button click.trigger="setView('preview')" class="editor-tab ${activeView === 'preview' ? 'editor-tab-active' : ''}">Preview</button>
       <button click.trigger="setView('editor')" class="editor-tab ${activeView === 'editor' ? 'editor-tab-active' : ''}">Editor</button>
       <button click.trigger="setView('config')" class="editor-tab ${activeView === 'config' ? 'editor-tab-active' : ''}">Config</button>
+      <button click.trigger="setView('ctmCombine')" class="editor-tab ${activeView === 'ctmCombine' ? 'editor-tab-active' : ''}">CTM Combine</button>
+      <button click.trigger="setView('properties')" class="editor-tab editor-tab-pin-right ${activeView === 'properties' ? 'editor-tab-active' : ''}">Properties</button>
     </div>
 
     <div class="editor-body">
@@ -137,6 +141,16 @@
       <!-- Config view -->
       <div if.bind="activeView === 'config'" class="placeholder-view">
         Config — coming soon
+      </div>
+
+      <!-- CTM Combine view -->
+      <div if.bind="activeView === 'ctmCombine'" class="ctm-combine-view">
+        <ctm-combine></ctm-combine>
+      </div>
+
+      <!-- Properties view -->
+      <div if.bind="activeView === 'properties'" class="ctm-properties-view">
+        <ctm-properties></ctm-properties>
       </div>
     </div>
   </template>

@@ -16,6 +16,10 @@
   @apply bg-gray-700 text-gray-100;
 }
 
+.editor-tab-pin-right {
+  @apply ml-auto;
+}
+
 .editor-body {
   @apply flex-1 overflow-auto p-3 min-h-0;
 }
