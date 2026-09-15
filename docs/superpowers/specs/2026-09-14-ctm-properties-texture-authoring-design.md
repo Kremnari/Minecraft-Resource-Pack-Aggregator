@@ -160,12 +160,33 @@ from `JSON.parse()`'d `pack_project.json` content with no merge against the
 default shape (`rpack-loader.js`'s `tryLoadProjectFile`), so **any project
 file saved before this feature ships — including the user's actual
 in-progress showcase pack — will load with `ctm_textures`/`ctm_properties`
-both `undefined`**, not `[]`. All six CRUD methods therefore guard array
-existence before mutating, e.g. `(this.project.ctm_textures ??= []).push(...)`
-in `addCtmTexture`, and equivalently in `addCtmProperties`/
-`updateCtmTexture`/`updateCtmProperties`/`removeCtmTexture`/
-`removeCtmProperties`. This backfills silently on first use — no separate
-load-time migration step needed.
+both `undefined`**, not `[]`. This affects both writes and reads, so it's
+closed in one place rather than at each call site:
+
+- `ProjectStore` exposes two getters, `get ctmTextures()` and
+  `get ctmProperties()`, each returning `this.project.ctm_textures ?? []` /
+  `this.project.ctm_properties ?? []`. **Both new components read through
+  these getters exclusively** — `ctm-combine.js`'s saved-composite list,
+  `ctm-properties.js`'s Custom entry list, and the `textureRef` `<select>`'s
+  options — never by binding to `store.project.ctm_textures`/`ctm_properties`
+  directly. This closes the gap for simply *opening* either tab on a legacy
+  project, before any write ever happens.
+- All six CRUD methods guard array existence before mutating, following the
+  same shape as the existing `setAssetOverride`/`setPathRemap` pattern
+  (mutate, guard-backfill, reassign `this.project` for reactivity,
+  `markDirty()`), e.g.:
+  ```js
+  addCtmTexture(entry) {
+    (this.project.ctm_textures ??= []).push(entry);
+    this.project = { ...this.project };
+    this.markDirty();
+  }
+  ```
+  and equivalently in `addCtmProperties`/`updateCtmTexture`/
+  `updateCtmProperties`/`removeCtmTexture`/`removeCtmProperties`.
+
+Together these backfill silently on first read or first write — no separate
+load-time migration step in `_loadExistingProject()` is needed.
 
 ### Validation rules (`validateCtmProperties`)
 
@@ -207,8 +228,8 @@ Rendered inside `icon-editor`'s tab body when `activeView === 'ctmCombine'`.
   pixel work in this pass
 - "Save" writes a `ctm_textures` entry via `store.addCtmTexture`/
   `updateCtmTexture`; a simple list of existing saved composites (name,
-  small thumbnail preview) is shown above the picker for re-selecting/
-  editing one
+  small thumbnail preview), read via `store.ctmTextures`, is shown above the
+  picker for re-selecting/editing one
 
 ### `components/ctm-properties.js` / `.html` (new)
 
@@ -216,13 +237,14 @@ Rendered inside `icon-editor`'s tab body when `activeView === 'properties'`.
 
 - Two sub-lists, "Custom" and "Included", switchable via an inner toggle
   (not a full tab bar — this is a sub-view within the Properties tab)
-- **Custom**: list of existing `ctm_properties` entries (name + a short
-  summary line, e.g. `matchBlocks` count / `connect` mode) plus an
-  add/edit form covering every field in the data model above. Each
-  `{ field, message }` returned by `validateCtmProperties` renders as an
-  inline message under the input matching `field`; Save is disabled while
-  the result array is non-empty. `textureRef` renders as a `<select>` populated
-  from `store.project.ctm_textures` (by `name`), with a "none" option
+- **Custom**: list of existing `ctm_properties` entries, read via
+  `store.ctmProperties` (name + a short summary line, e.g. `matchBlocks`
+  count / `connect` mode) plus an add/edit form covering every field in the
+  data model above. Each `{ field, message }` returned by
+  `validateCtmProperties` renders as an inline message under the input
+  matching `field`; Save is disabled while the result array is non-empty.
+  `textureRef` renders as a `<select>` populated from `store.ctmTextures`
+  (by `name`), with a "none" option
 - **Included**: static placeholder section (e.g. "Coming soon — select
   properties files already present in a scanned resource pack") with no
   backing data or logic; exists so the two-list structure is visible now
@@ -300,7 +322,10 @@ metadata range, negative `renderLayer`) and confirm each is rejected with an
 inline message; confirm a valid entry saves, appears in the Custom list, and
 survives a reload from the project zip. Critically, also open a project zip
 saved *before* this feature existed (no `ctm_textures`/`ctm_properties` keys
-in its `pack_project.json`) and confirm the first `addCtmTexture`/
-`addCtmProperties` call backfills cleanly rather than throwing — the
-save-then-reload check above alone wouldn't catch this, since by then the
-keys already exist in the file.
+in its `pack_project.json`) and, **before touching any Add/Save button**,
+open both the `CTM Combine` and `Properties` tabs and confirm their
+(empty) lists and the `textureRef` `<select>` render without error — this
+is the read-path case (`ctmTextures`/`ctmProperties` getters) and is the
+scenario most likely to happen first in practice, distinct from and prior
+to confirming that a subsequent `addCtmTexture`/`addCtmProperties` call
+also backfills cleanly on write.
