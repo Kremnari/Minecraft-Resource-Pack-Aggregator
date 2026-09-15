@@ -140,7 +140,23 @@ project.ctm_properties = [
   — removing a `ctm_textures` entry cascades: any `ctm_properties` entry
   whose `textureRef` points at the removed id has that field set back to
   `null` (not blocked, not left dangling), consistent with `textureRef`
-  being purely an optional illustrative reference, never a hard dependency
+  being purely an optional illustrative reference, never a hard dependency.
+  **The two arrays backfill independently** (a legacy project can have
+  `ctm_textures` populated while `ctm_properties` is still `undefined`, e.g.
+  the user added a composite but never a properties entry), so the cascade
+  step guards `ctm_properties` on its own before scanning it — it does not
+  rely on `ctm_properties` already being an array just because
+  `removeCtmTexture`'s own target array (`ctm_textures`) is:
+  ```js
+  removeCtmTexture(id) {
+    this.project.ctm_textures = (this.project.ctm_textures ?? []).filter(t => t.id !== id);
+    for (const p of this.project.ctm_properties ?? []) {
+      if (p.textureRef === id) p.textureRef = null;
+    }
+    this.project = { ...this.project };
+    this.markDirty();
+  }
+  ```
 - `addCtmProperties(entry)` / `updateCtmProperties(id, patch)` / `removeCtmProperties(id)`
 - `validateCtmProperties(entry) -> { field: string, message: string }[]` —
   pure function, returns a list of field-tagged errors (empty = valid);
@@ -225,7 +241,10 @@ Rendered inside `icon-editor`'s tab body when `activeView === 'ctmCombine'`.
   with a CSS `clip-path: polygon(0 0, 100% 0, 0 100%)` on the top (base)
   image — a corner-to-corner diagonal split showing base in the upper-left
   triangle and connect in the lower-right — purely illustrative, no canvas/
-  pixel work in this pass
+  pixel work in this pass. Follows `icon-editor.js`'s existing
+  `_toBlobUrl`/`_revokeUrls`/`detached()` convention: revoke the previous
+  pair of blob URLs whenever the picked assets change, and on detach, to
+  avoid a slow leak during a long editing session
 - "Save" writes a `ctm_textures` entry via `store.addCtmTexture`/
   `updateCtmTexture`; a simple list of existing saved composites (name,
   small thumbnail preview), read via `store.ctmTextures`, is shown above the
