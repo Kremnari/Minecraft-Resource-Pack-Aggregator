@@ -18,8 +18,8 @@ background but does not merge it into `master`; that's a separate decision
 for whenever the branches are reconciled.
 
 `mc-rp-agg` currently has no support for CTM at all beyond a UI placeholder:
-`icon-editor.js`'s "Preview" tab renders a 5-column (`full`/`empty`/`vert`/
-`horiz`/`corners`) × 3-row (`diffuse`/`normal`/`specular`) grid via
+`icon-editor.js`'s "Preview" tab renders a 6-column (`standard`/`full`/
+`empty`/`vert`/`horiz`/`corners`) × 3-row (`diffuse`/`normal`/`specular`) grid via
 `CTM_COLUMNS`/`MAP_ROWS`, but every cell just shows an "add to texture"
 overlay — there is no per-cell resolution logic, and nothing anywhere in
 `src/` handles `.properties` file syntax, parsing, or generation. Building
