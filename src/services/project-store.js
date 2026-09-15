@@ -24,8 +24,18 @@ export class ProjectStore {
     external_rpack_dirs: [],
     vanilla_jar_name: null,
     path_remaps: {},
-    assets: {}
+    assets: {},
+    ctm_textures: [],
+    ctm_properties: []
   };
+
+  get ctmTextures() {
+    return this.project.ctm_textures ?? [];
+  }
+
+  get ctmProperties() {
+    return this.project.ctm_properties ?? [];
+  }
 
   // ── UI navigation state ───────────────────────────────────────────────
   selectedModId    = null;
@@ -152,6 +162,55 @@ export class ProjectStore {
       n: textureSet.has(`${stem}_n.png`),
       s: textureSet.has(`${stem}_s.png`)
     };
+  }
+
+  validateCtmProperties(entry) {
+    const BLOCK_ID_RE = /^[a-z0-9_.-]+:[a-z0-9_./-]+$/i;
+    const METADATA_RANGE_RE = /^[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*$/;
+    const errors = [];
+
+    if (!entry.matchBlocks?.length) {
+      errors.push({ field: 'matchBlocks', message: 'matchBlocks is required and must be non-empty' });
+    } else if (entry.matchBlocks.some(b => !BLOCK_ID_RE.test(b))) {
+      errors.push({ field: 'matchBlocks', message: 'Each matchBlocks entry must look like modid:name' });
+    }
+
+    if (entry.connect === 'list' && !entry.connectBlocks?.length) {
+      errors.push({ field: 'connectBlocks', message: 'connectBlocks is required and must be non-empty when connect is "list"' });
+    } else if (entry.connectBlocks?.some(b => !BLOCK_ID_RE.test(b))) {
+      errors.push({ field: 'connectBlocks', message: 'Each connectBlocks entry must look like modid:name' });
+    }
+
+    if (entry.connectMetadata && !METADATA_RANGE_RE.test(entry.connectMetadata)) {
+      errors.push({ field: 'connectMetadata', message: 'connectMetadata must be a number, range (e.g. "0-3"), or comma-separated combination' });
+    }
+
+    if (entry.abuttingBlocks?.some(b => !BLOCK_ID_RE.test(b))) {
+      errors.push({ field: 'abuttingBlocks', message: 'Each abuttingBlocks entry must look like modid:name' });
+    }
+
+    if (entry.abuttingMetadata && !METADATA_RANGE_RE.test(entry.abuttingMetadata)) {
+      errors.push({ field: 'abuttingMetadata', message: 'abuttingMetadata must be a number, range (e.g. "0-3"), or comma-separated combination' });
+    }
+
+    if (entry.renderLayer !== undefined && entry.renderLayer !== null && entry.renderLayer !== '') {
+      const rl = Number(entry.renderLayer);
+      if (!Number.isInteger(rl) || rl < 0) {
+        errors.push({ field: 'renderLayer', message: 'renderLayer must be a non-negative integer' });
+      } else if (rl > 0 && entry.method !== 'ctm_compact') {
+        errors.push({ field: 'renderLayer', message: 'renderLayer greater than 0 requires method "ctm_compact" (layering is not implemented for other methods)' });
+      }
+    }
+
+    if (!entry.tiles?.trim()) {
+      errors.push({ field: 'tiles', message: 'tiles is required' });
+    }
+
+    if (entry.weight !== undefined && entry.weight !== null && entry.weight !== '' && Number.isNaN(Number(entry.weight))) {
+      errors.push({ field: 'weight', message: 'weight must be a number' });
+    }
+
+    return errors;
   }
 
   setTileLoadStatus(status) {
