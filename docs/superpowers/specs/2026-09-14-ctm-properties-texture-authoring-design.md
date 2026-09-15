@@ -153,7 +153,19 @@ project.ctm_properties = [
   the ComfyUI foundation spec's `clientId` generation approach
 
 Both arrays default to `[]` in `ProjectStore.project`'s existing default
-shape (alongside `assets: {}` etc.).
+shape (alongside `assets: {}` etc.) — but that default only governs a
+brand-new, never-saved project. `project-controls.js`'s
+`_loadExistingProject()` assigns `this.store.project = project` directly
+from `JSON.parse()`'d `pack_project.json` content with no merge against the
+default shape (`rpack-loader.js`'s `tryLoadProjectFile`), so **any project
+file saved before this feature ships — including the user's actual
+in-progress showcase pack — will load with `ctm_textures`/`ctm_properties`
+both `undefined`**, not `[]`. All six CRUD methods therefore guard array
+existence before mutating, e.g. `(this.project.ctm_textures ??= []).push(...)`
+in `addCtmTexture`, and equivalently in `addCtmProperties`/
+`updateCtmTexture`/`updateCtmProperties`/`removeCtmTexture`/
+`removeCtmProperties`. This backfills silently on first use — no separate
+load-time migration step needed.
 
 ### Validation rules (`validateCtmProperties`)
 
@@ -286,4 +298,9 @@ renders and persists across a reload (re-selecting directories); create a
 `matchBlocks`, `connect=list` with empty `connectBlocks`, malformed
 metadata range, negative `renderLayer`) and confirm each is rejected with an
 inline message; confirm a valid entry saves, appears in the Custom list, and
-survives a reload from the project zip.
+survives a reload from the project zip. Critically, also open a project zip
+saved *before* this feature existed (no `ctm_textures`/`ctm_properties` keys
+in its `pack_project.json`) and confirm the first `addCtmTexture`/
+`addCtmProperties` call backfills cleanly rather than throwing — the
+save-then-reload check above alone wouldn't catch this, since by then the
+keys already exist in the file.
