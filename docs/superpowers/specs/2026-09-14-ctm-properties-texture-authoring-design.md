@@ -1,0 +1,262 @@
+# CTM Properties & Texture Authoring — Design Spec
+
+Date: 2026-09-14
+Status: Approved (design), pending spec review
+
+## Problem
+
+The user is preparing a showcase resource pack to submit alongside upstream
+contributions to `GTNewHorizons/Angelica` (forked as `Kremnari/Angelica`),
+demonstrating three new Connected Textures Mod (CTM) properties-file features
+built on Angelica's `com.prupe.mcpatcher.ctm` engine: `abuttingBlocks=`/
+`abuttingMetadata=`, `connect=list`/`connectBlocks=`/`connectMetadata=`, and
+`renderLayer=` multi-layer compositing. The engine-side reference material for
+these features lives in `docs/angelica-ctm-extensions-spec.md`, currently
+committed only on the `feature/comfyui-foundation` branch (added there in
+commit `4a73fb1`) — not on `master`. This spec assumes that document as
+background but does not merge it into `master`; that's a separate decision
+for whenever the branches are reconciled.
+
+`mc-rp-agg` currently has no support for CTM at all beyond a UI placeholder:
+`icon-editor.js`'s "Preview" tab renders a 5-column (`full`/`empty`/`vert`/
+`horiz`/`corners`) × 3-row (`diffuse`/`normal`/`specular`) grid via
+`CTM_COLUMNS`/`MAP_ROWS`, but every cell just shows an "add to texture"
+overlay — there is no per-cell resolution logic, and nothing anywhere in
+`src/` handles `.properties` file syntax, parsing, or generation. Building
+the showcase pack currently means hand-authoring `.properties` files and
+tile-sheet PNGs entirely outside this tool.
+
+This spec adds authoring support for CTM `.properties` definitions and rough
+visual texture previews inside `mc-rp-agg`, as a foundation for eventually
+generating real showcase-pack output. It does not attempt full pack-builder
+export in this pass — see Scope.
+
+## Key constraint: block IDs vs. texture assets
+
+`matchBlocks=`/`connectBlocks=`/`abuttingBlocks=` are Minecraft block
+registry IDs (e.g. `minecraft:stone`). `mc-rp-agg`'s existing asset model is
+keyed entirely by **texture file path** (`modid:<subfolder>/<relpath>`,
+scanned from `textures/**` in jars/rpacks per `jar-scanner.js`) — the app has
+no block-registry data at all (no blockstate scanning, no lang-file parsing).
+There is no reliable way to derive one from the other.
+
+Consequently, properties authoring and texture authoring are **decoupled,
+independent pieces**, linked only by an optional reference field, never by
+validation or required lookup:
+- Properties fields that require block IDs (`matchBlocks`, `connectBlocks`,
+  `abuttingBlocks`) are free-text, user-typed — the user knows the real
+  registry IDs; the tool cannot look them up.
+- Texture authoring works entirely in terms of known texture assets
+  (`modid:subfolder/relpath` keys already present in `modIndex`/`rpackIndex`),
+  independent of any properties entry.
+
+## Scope (this spec)
+
+In scope:
+- `ProjectStore` data model additions: `project.ctm_textures` and
+  `project.ctm_properties` arrays, plus CRUD methods following the existing
+  `setAssetOverride`/`setPathRemap` mutate-then-`markDirty()` pattern
+- Two new child components under `icon-editor`: `<ctm-combine>` (texture
+  authoring) and `<ctm-properties>` (properties authoring), each with their
+  own `.js`/`.html` — see "Why two new components" below
+- `icon-editor`'s tab bar extended to `Preview | Editor | Config | CTM
+  Combine | Properties`, with `Properties` pinned to the right side of the
+  tab bar (`margin-left: auto` on that button)
+- `CTM Combine` tab: base-texture + connect-texture pickers (from known
+  scanned assets), CSS `clip-path`-masked two-`<img>` seam preview, save as
+  a named `ctm_textures` entry
+- `Properties` tab: "Custom" list (full CRUD + validated form) and
+  "Included" list (visible section, deferred — see Out of scope)
+- Field-level validation on Custom properties entries (see Data model)
+
+Out of scope (deferred to future specs):
+- "Included" list real implementation — selecting/importing `.properties`
+  files that already ship inside a scanned resource pack
+- Pre-export "pack completeness check" with warnings gating Build & Export
+- `pack-builder.js`/export wiring — writing real `.properties` files and
+  rasterized tile PNGs into the built zip. The intended eventual approach
+  (confirmed with the user, deferred rather than rejected) is to rasterize
+  the same base/connect masking used in the `CTM Combine` preview into a
+  real canvas-rendered tile PNG at export time via `png-encoder.js`, rather
+  than requiring hand-painted per-shape CTM art. Not built in this pass.
+- Wiring the existing `icon-editor` Preview-tab CTM grid
+  (`CTM_COLUMNS`/`MAP_ROWS`) to any of this — it remains a dead placeholder
+  for now; unifying it with `ctm_properties`/`ctm_textures` is a separate
+  future decision, not assumed here
+
+## Why two new components (not more `icon-editor.js`)
+
+`icon-editor.js` is already 569 lines (pixel editor, layer handling, normal/
+specular editing). Adding CTM Combine's picker/preview logic and Properties'
+list/form/validation logic directly into it would make it substantially
+harder to reason about and edit safely. Every other major UI concern in this
+app (`mod-list`, `rpack-list`, `icon-nav`, `icon-selector`,
+`icon-selector-panel`) is already its own top-level custom element; CTM
+Combine and Properties follow that same convention as children rendered
+inside `icon-editor`'s tab body, rather than growing the host file further.
+`icon-editor.js` keeps owning `activeView`/tab-switching only; each new tab
+delegates its actual content to its own component.
+
+## Data model (`ProjectStore` / `pack_project.json`)
+
+```js
+project.ctm_textures = [
+  { id, name, baseAssetKey, connectAssetKey }
+]
+project.ctm_properties = [
+  {
+    id, name,
+    matchBlocks: [string],        // required, non-empty
+    method: 'ctm_compact' | 'ctm' | 'horizontal' | 'vertical' | 'top' | 'fixed',
+                                   // default 'ctm_compact'
+    connect: '' | 'block' | 'tile' | 'material' | 'list',   // default ''
+    connectBlocks: [string],      // required non-empty iff connect === 'list'
+    connectMetadata: string,      // optional, e.g. "0-3"
+    abuttingBlocks: [string],     // optional
+    abuttingMetadata: string,     // optional, same range syntax as connectMetadata
+    renderLayer: number,          // optional, default 0, non-negative integer
+    tiles: string,                // raw tiles= value, e.g. "0-4" or "0 1b 2b 3b 4b"
+    weight: number,               // optional
+    textureRef: string | null     // → ctm_textures[].id, optional
+  }
+]
+```
+
+`ProjectStore` additions, mirroring `setAssetOverride`'s mutate/reassign/
+`markDirty()` shape:
+
+- `addCtmTexture(entry)` / `updateCtmTexture(id, patch)` / `removeCtmTexture(id)`
+- `addCtmProperties(entry)` / `updateCtmProperties(id, patch)` / `removeCtmProperties(id)`
+- `validateCtmProperties(entry) -> string[]` — pure function, returns a list
+  of human-readable error strings (empty = valid); used by both the form
+  (block save on non-empty result) and available for the deferred
+  completeness check to reuse later without duplicating rules
+- `ids` are generated client-side (`crypto.randomUUID()`), consistent with
+  the ComfyUI foundation spec's `clientId` generation approach
+
+Both arrays default to `[]` in `ProjectStore.project`'s existing default
+shape (alongside `assets: {}` etc.).
+
+### Validation rules (`validateCtmProperties`)
+
+- `matchBlocks` must be non-empty, and every entry must match
+  `/^[a-z0-9_.-]+:[a-z0-9_./-]+$/i` (loose `modid:name` shape)
+- if `connect === 'list'`, `connectBlocks` must be non-empty (mirrors the
+  engine's own documented fallback-to-`connect=block` behavior on an empty
+  list — this UI rejects that combination outright rather than letting a
+  pack author accidentally ship it)
+- `connectMetadata`/`abuttingMetadata`, if non-empty, must match
+  `/^[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*$/` (single values, ranges, or
+  comma-separated combinations of either)
+- `renderLayer`, if present, must be a non-negative integer
+- `tiles` must be non-empty (every supported `method` value needs it)
+- `weight`, if present, must be numeric
+- `abuttingBlocks` entries, if any, follow the same `modid:name` shape check
+  as `matchBlocks`/`connectBlocks`
+
+## Component architecture
+
+### `components/ctm-combine.js` / `.html` (new)
+
+Rendered inside `icon-editor`'s tab body when `activeView === 'ctmCombine'`.
+
+- Two asset pickers (base, connect), populated from the same known-asset
+  sources `icon-editor` already draws from (`store.modIndex`/
+  `store.rpackIndex` via the existing resolution helpers) — independent of
+  any `ctm_properties` entry's `matchBlocks`/`connectBlocks`
+- Preview: two stacked `<img>` elements (blob URLs for the picked assets)
+  with a CSS `clip-path` on the top image for a rough diagonal/half-split
+  seam — purely illustrative, no canvas/pixel work in this pass
+- "Save" writes a `ctm_textures` entry via `store.addCtmTexture`/
+  `updateCtmTexture`; a simple list of existing saved composites (name,
+  small thumbnail preview) is shown above the picker for re-selecting/
+  editing one
+
+### `components/ctm-properties.js` / `.html` (new)
+
+Rendered inside `icon-editor`'s tab body when `activeView === 'properties'`.
+
+- Two sub-lists, "Custom" and "Included", switchable via an inner toggle
+  (not a full tab bar — this is a sub-view within the Properties tab)
+- **Custom**: list of existing `ctm_properties` entries (name + a short
+  summary line, e.g. `matchBlocks` count / `connect` mode) plus an
+  add/edit form covering every field in the data model above. Field errors
+  from `validateCtmProperties` render inline per-field; Save is disabled
+  while any error is present. `textureRef` renders as a `<select>` populated
+  from `store.project.ctm_textures` (by `name`), with a "none" option
+- **Included**: static placeholder section (e.g. "Coming soon — select
+  properties files already present in a scanned resource pack") with no
+  backing data or logic; exists so the two-list structure is visible now
+  even though only one side is functional
+
+### `icon-editor.js` / `.html` changes
+
+- `activeView` gains two new valid values: `'ctmCombine'`, `'properties'`
+- Two new tab buttons added to the existing tab bar, `CTM Combine` between
+  `Config` and `Properties`, `Properties` last with `margin-left: auto`
+  (or an equivalent flex-spacer approach) to pin it to the right edge
+- Two new conditional blocks in the tab body rendering `<ctm-combine>` /
+  `<ctm-properties>` respectively when `activeView` matches — no props
+  passed beyond what these components already pull from `ProjectStore`
+  directly via `resolve()`, consistent with how `icon-editor` itself works
+- No changes to the existing `Preview`/`Editor`/`Config` tab bodies or their
+  logic
+
+## Data flow
+
+1. **Texture authoring**: user opens `CTM Combine`, picks base + connect
+   assets from known scanned textures, sees the masked preview update live,
+   saves → `ctm_textures` entry persisted, `markDirty()` triggers autosave
+2. **Properties authoring**: user opens `Properties` → `Custom`, adds/edits
+   an entry, typing block IDs directly; optionally picks a `textureRef` from
+   already-saved `ctm_textures` entries for illustrative linkage; validation
+   errors block save; on successful save, `ctm_properties` entry persisted,
+   `markDirty()` triggers autosave
+3. Neither flow touches `resolveAsset`, `pack-builder.js`, or any existing
+   asset-override machinery — this is purely additive, new top-level project
+   state with no interaction with the existing per-icon resolution pipeline
+
+## Error handling
+
+- Validation errors are inline, per-field, on the Custom properties form —
+  never thrown/uncaught; Save is simply disabled while `validateCtmProperties`
+  returns a non-empty list
+- Missing/removed asset references in a `ctm_textures` entry (e.g. the
+  backing mod jar or rpack was removed after the composite was saved) —
+  the picker falls back to showing the stored key as plain text with a
+  "texture not currently available" note, same spirit as how `icon-selector`
+  already handles unresolved assets; does not delete the stored entry
+- No new failure modes for `pack-builder.js`/export, since this pass does
+  not touch it
+
+## Alternatives considered
+
+**Freeform `.properties`-syntax textarea instead of structured fields**
+(Approach B during brainstorming). Rejected for this pass: the user
+explicitly wants "ensure valid formatting," which structured fields give for
+free per-field; a textarea would mean validating already-parsed text after
+the fact, and loses easy structured operations (e.g. a sortable
+`connectBlocks` list). Could still be added later as a raw-syntax import/
+export convenience without conflicting with this data model.
+
+**Single unified list bundling properties fields and texture references
+inline** (rejected during brainstorming in favor of decoupling): would
+reintroduce the block-ID/texture-asset coupling problem described above —
+a properties entry doesn't need art to exist, and art doesn't need a
+properties entry to exist.
+
+**Cramming CTM Combine/Properties into `icon-editor.js` directly** instead
+of new child components: rejected per "Why two new components" above — file
+size/isolation concern, not a functional difference.
+
+## Testing
+
+No test runner exists in this repo (per CLAUDE.md — no Jest/Vitest/Karma).
+Verification is `npm run lint`, `npm run build`, and manual exercise in
+Chrome: create a `ctm_textures` composite, confirm the masked preview
+renders and persists across a reload (re-selecting directories); create a
+`ctm_properties` Custom entry covering each validation rule (empty
+`matchBlocks`, `connect=list` with empty `connectBlocks`, malformed
+metadata range, negative `renderLayer`) and confirm each is rejected with an
+inline message; confirm a valid entry saves, appears in the Custom list, and
+survives a reload from the project zip.
