@@ -316,7 +316,12 @@ export class CtmCombine {
     window.ctmCombine = this;  // for debugging
   }
 
-  /** Every known texture asset key, across all scanned mods. */
+  /**
+   * Every known texture asset key, across all scanned mods. Sourced from
+   * modIndex only, mirroring icon-nav.js's own asset tree — rpacks don't
+   * introduce new asset keys, they only resolve where an already-known
+   * key's bytes come from.
+   */
   get knownAssetKeys() {
     const keys = new Set();
     for (const modData of this.store.modIndex.values()) {
