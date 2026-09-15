@@ -142,10 +142,13 @@ project.ctm_properties = [
   `null` (not blocked, not left dangling), consistent with `textureRef`
   being purely an optional illustrative reference, never a hard dependency
 - `addCtmProperties(entry)` / `updateCtmProperties(id, patch)` / `removeCtmProperties(id)`
-- `validateCtmProperties(entry) -> string[]` — pure function, returns a list
-  of human-readable error strings (empty = valid); used by both the form
-  (block save on non-empty result) and available for the deferred
-  completeness check to reuse later without duplicating rules
+- `validateCtmProperties(entry) -> { field: string, message: string }[]` —
+  pure function, returns a list of field-tagged errors (empty = valid);
+  `field` is the data-model property name the error applies to (e.g.
+  `'matchBlocks'`, `'connectBlocks'`, `'renderLayer'`), letting the form
+  route each message to the right input and letting the deferred
+  completeness check reuse the same rules without duplicating them or
+  re-deriving field association
 - `ids` are generated client-side (`crypto.randomUUID()`), consistent with
   the ComfyUI foundation spec's `clientId` generation approach
 
@@ -203,9 +206,10 @@ Rendered inside `icon-editor`'s tab body when `activeView === 'properties'`.
   (not a full tab bar — this is a sub-view within the Properties tab)
 - **Custom**: list of existing `ctm_properties` entries (name + a short
   summary line, e.g. `matchBlocks` count / `connect` mode) plus an
-  add/edit form covering every field in the data model above. Field errors
-  from `validateCtmProperties` render inline per-field; Save is disabled
-  while any error is present. `textureRef` renders as a `<select>` populated
+  add/edit form covering every field in the data model above. Each
+  `{ field, message }` returned by `validateCtmProperties` renders as an
+  inline message under the input matching `field`; Save is disabled while
+  the result array is non-empty. `textureRef` renders as a `<select>` populated
   from `store.project.ctm_textures` (by `name`), with a "none" option
 - **Included**: static placeholder section (e.g. "Coming soon — select
   properties files already present in a scanned resource pack") with no
