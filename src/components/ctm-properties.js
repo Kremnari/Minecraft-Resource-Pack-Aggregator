@@ -81,7 +81,14 @@ export class CtmProperties {
       ...this.form,
       matchBlocks: this._splitLines(this.matchBlocksText),
       connectBlocks: this._splitLines(this.connectBlocksText),
-      abuttingBlocks: this._splitLines(this.abuttingBlocksText)
+      abuttingBlocks: this._splitLines(this.abuttingBlocksText),
+      // Plain value.bind on <input type="number"> always reads/writes the DOM
+      // .value as a string — coerce back to a real number here so persisted
+      // data matches the schema. (value-as-number.bind was considered, but
+      // it turns an empty input into NaN rather than null/'', which breaks
+      // validateCtmProperties's empty/untouched weight guard.)
+      renderLayer: this.form.renderLayer === '' ? '' : Number(this.form.renderLayer),
+      weight: this.form.weight === '' || this.form.weight === null ? null : Number(this.form.weight)
     };
   }
 
@@ -95,7 +102,9 @@ export class CtmProperties {
 
   edit(entry) {
     this.editingId = entry.id;
-    this.form = { ...emptyForm(), ...entry };
+    const fields = { ...entry };
+    delete fields.id;
+    this.form = { ...emptyForm(), ...fields };
     this.matchBlocksText = (entry.matchBlocks ?? []).join('\n');
     this.connectBlocksText = (entry.connectBlocks ?? []).join('\n');
     this.abuttingBlocksText = (entry.abuttingBlocks ?? []).join('\n');
