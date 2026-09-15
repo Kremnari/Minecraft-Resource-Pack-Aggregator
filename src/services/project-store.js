@@ -317,6 +317,29 @@ export class ProjectStore {
     this.markDirty();
   }
 
+  addCtmProperties(entry) {
+    const record = { id: crypto.randomUUID(), ...entry };
+    (this.project.ctm_properties ??= []).push(record);
+    this.project = { ...this.project };
+    this.markDirty();
+    return record;
+  }
+
+  updateCtmProperties(id, patch) {
+    const list = this.project.ctm_properties ?? [];
+    const idx = list.findIndex(p => p.id === id);
+    if (idx === -1) return;
+    list[idx] = { ...list[idx], ...patch };
+    this.project = { ...this.project };
+    this.markDirty();
+  }
+
+  removeCtmProperties(id) {
+    this.project.ctm_properties = (this.project.ctm_properties ?? []).filter(p => p.id !== id);
+    this.project = { ...this.project };
+    this.markDirty();
+  }
+
   constructor() {
     window.agg = this;  // for debugging
   }
