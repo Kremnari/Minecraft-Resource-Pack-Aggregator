@@ -83,6 +83,13 @@ Out of scope (deferred to future specs):
   (`CTM_COLUMNS`/`MAP_ROWS`) to any of this — it remains a dead placeholder
   for now; unifying it with `ctm_properties`/`ctm_textures` is a separate
   future decision, not assumed here
+- `matchTiles=` (the tile-name-keyed selector pool, independent of and
+  equally fundamental to `matchBlocks=` in the engine) — deliberately
+  deferred, not overlooked. Unlike `matchBlocks`, `matchTiles` keys off
+  texture/tile names the app already knows via `modIndex`/`rpackIndex`, so
+  it doesn't hit the block-ID/texture-asset coupling problem above; it's a
+  reasonable, low-friction follow-up once `matchBlocks`-based entries are
+  working
 
 ## Why two new components (not more `icon-editor.js`)
 
@@ -108,7 +115,11 @@ project.ctm_properties = [
     id, name,
     matchBlocks: [string],        // required, non-empty
     method: 'ctm_compact' | 'ctm' | 'horizontal' | 'vertical' | 'top' | 'fixed',
-                                   // default 'ctm_compact'
+                                   // default 'ctm_compact'; this is the set of
+                                   // classic MCPatcher methods this pass
+                                   // recognizes — upstream has more (e.g.
+                                   // random/repeat); adding them later is a
+                                   // simple enum extension, not a redesign
     connect: '' | 'block' | 'tile' | 'material' | 'list',   // default ''
     connectBlocks: [string],      // required non-empty iff connect === 'list'
     connectMetadata: string,      // optional, e.g. "0-3"
@@ -126,6 +137,10 @@ project.ctm_properties = [
 `markDirty()` shape:
 
 - `addCtmTexture(entry)` / `updateCtmTexture(id, patch)` / `removeCtmTexture(id)`
+  — removing a `ctm_textures` entry cascades: any `ctm_properties` entry
+  whose `textureRef` points at the removed id has that field set back to
+  `null` (not blocked, not left dangling), consistent with `textureRef`
+  being purely an optional illustrative reference, never a hard dependency
 - `addCtmProperties(entry)` / `updateCtmProperties(id, patch)` / `removeCtmProperties(id)`
 - `validateCtmProperties(entry) -> string[]` — pure function, returns a list
   of human-readable error strings (empty = valid); used by both the form
@@ -148,7 +163,13 @@ shape (alongside `assets: {}` etc.).
 - `connectMetadata`/`abuttingMetadata`, if non-empty, must match
   `/^[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*$/` (single values, ranges, or
   comma-separated combinations of either)
-- `renderLayer`, if present, must be a non-negative integer
+- `renderLayer`, if present, must be a non-negative integer; additionally,
+  a `renderLayer` greater than `0` requires `method === 'ctm_compact'` —
+  per the cited engine spec, layering ("Currently only implemented for
+  `method=ctm_compact`/`compact`... other methods don't participate in
+  layering yet") is meaningless for every other method, so accepting it
+  there would validate a combination the engine silently ignores.
+  `renderLayer: 0` (the default/floor) is valid with any `method`
 - `tiles` must be non-empty (every supported `method` value needs it)
 - `weight`, if present, must be numeric
 - `abuttingBlocks` entries, if any, follow the same `modid:name` shape check
@@ -165,8 +186,10 @@ Rendered inside `icon-editor`'s tab body when `activeView === 'ctmCombine'`.
   `store.rpackIndex` via the existing resolution helpers) — independent of
   any `ctm_properties` entry's `matchBlocks`/`connectBlocks`
 - Preview: two stacked `<img>` elements (blob URLs for the picked assets)
-  with a CSS `clip-path` on the top image for a rough diagonal/half-split
-  seam — purely illustrative, no canvas/pixel work in this pass
+  with a CSS `clip-path: polygon(0 0, 100% 0, 0 100%)` on the top (base)
+  image — a corner-to-corner diagonal split showing base in the upper-left
+  triangle and connect in the lower-right — purely illustrative, no canvas/
+  pixel work in this pass
 - "Save" writes a `ctm_textures` entry via `store.addCtmTexture`/
   `updateCtmTexture`; a simple list of existing saved composites (name,
   small thumbnail preview) is shown above the picker for re-selecting/
