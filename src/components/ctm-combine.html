@@ -4,8 +4,8 @@
     <div if.bind="!store.ctmTextures.length" class="ctm-combine-empty">None yet</div>
     <div repeat.for="entry of store.ctmTextures" class="ctm-combine-list-item">
       <span class="ctm-combine-list-name">${entry.name}</span>
-      <button click.trigger="edit(entry)" class="ctm-combine-action">Edit</button>
-      <button click.trigger="remove(entry.id)" class="ctm-combine-action ctm-combine-action-danger">Delete</button>
+      <button type="button" click.trigger="edit(entry)" class="ctm-combine-action">Edit</button>
+      <button type="button" click.trigger="remove(entry.id)" class="ctm-combine-action ctm-combine-action-danger">Delete</button>
     </div>
   </div>
 
@@ -17,6 +17,10 @@
 
     <label class="ctm-combine-field">
       Base texture
+      <div if.bind="baseKeyMissing" class="ctm-combine-missing-key">
+        <span class="ctm-combine-missing-key-value">${baseAssetKey}</span>
+        <span class="ctm-combine-missing-key-note">texture not currently available</span>
+      </div>
       <select value.bind="baseAssetKey" change.trigger="onBaseChange()" class="ctm-combine-select">
         <option model.bind="null">— select —</option>
         <option repeat.for="key of knownAssetKeys" model.bind="key">${key}</option>
@@ -25,6 +29,10 @@
 
     <label class="ctm-combine-field">
       Connect texture
+      <div if.bind="connectKeyMissing" class="ctm-combine-missing-key">
+        <span class="ctm-combine-missing-key-value">${connectAssetKey}</span>
+        <span class="ctm-combine-missing-key-note">texture not currently available</span>
+      </div>
       <select value.bind="connectAssetKey" change.trigger="onConnectChange()" class="ctm-combine-select">
         <option model.bind="null">— select —</option>
         <option repeat.for="key of knownAssetKeys" model.bind="key">${key}</option>
@@ -37,8 +45,8 @@
     </div>
 
     <div class="ctm-combine-form-actions">
-      <button click.trigger="startNew()" class="ctm-combine-action">New</button>
-      <button click.trigger="save()" disabled.bind="!name.trim() || !baseAssetKey || !connectAssetKey" class="ctm-combine-action ctm-combine-action-save">Save</button>
+      <button type="button" click.trigger="startNew()" class="ctm-combine-action">New</button>
+      <button type="button" click.trigger="save()" disabled.bind="!canSave" class="ctm-combine-action ctm-combine-action-save">Save</button>
     </div>
   </div>
 </div>
