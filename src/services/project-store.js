@@ -286,6 +286,37 @@ export class ProjectStore {
     this.project = { ...this.project };
     this.markDirty();
   }
+
+  addCtmTexture(entry) {
+    const record = { id: crypto.randomUUID(), ...entry };
+    (this.project.ctm_textures ??= []).push(record);
+    this.project = { ...this.project };
+    this.markDirty();
+    return record;
+  }
+
+  updateCtmTexture(id, patch) {
+    const list = this.project.ctm_textures ?? [];
+    const idx = list.findIndex(t => t.id === id);
+    if (idx === -1) return;
+    list[idx] = { ...list[idx], ...patch };
+    this.project = { ...this.project };
+    this.markDirty();
+  }
+
+  removeCtmTexture(id) {
+    this.project.ctm_textures = (this.project.ctm_textures ?? []).filter(t => t.id !== id);
+    // Two arrays backfill independently — ctm_properties may still be
+    // undefined even when ctm_textures is populated, so this guards on
+    // its own rather than assuming removeCtmTexture's own backfill above
+    // covers it.
+    for (const p of this.project.ctm_properties ?? []) {
+      if (p.textureRef === id) p.textureRef = null;
+    }
+    this.project = { ...this.project };
+    this.markDirty();
+  }
+
   constructor() {
     window.agg = this;  // for debugging
   }
