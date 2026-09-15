@@ -1,0 +1,44 @@
+<div class="ctm-combine-root">
+  <div class="ctm-combine-list">
+    <div class="ctm-combine-list-header">Saved composites</div>
+    <div if.bind="!store.ctmTextures.length" class="ctm-combine-empty">None yet</div>
+    <div repeat.for="entry of store.ctmTextures" class="ctm-combine-list-item">
+      <span class="ctm-combine-list-name">${entry.name}</span>
+      <button click.trigger="edit(entry)" class="ctm-combine-action">Edit</button>
+      <button click.trigger="remove(entry.id)" class="ctm-combine-action ctm-combine-action-danger">Delete</button>
+    </div>
+  </div>
+
+  <div class="ctm-combine-form">
+    <label class="ctm-combine-field">
+      Name
+      <input type="text" value.bind="name" class="ctm-combine-input">
+    </label>
+
+    <label class="ctm-combine-field">
+      Base texture
+      <select value.bind="baseAssetKey" change.trigger="onBaseChange()" class="ctm-combine-select">
+        <option model.bind="null">— select —</option>
+        <option repeat.for="key of knownAssetKeys" model.bind="key">${key}</option>
+      </select>
+    </label>
+
+    <label class="ctm-combine-field">
+      Connect texture
+      <select value.bind="connectAssetKey" change.trigger="onConnectChange()" class="ctm-combine-select">
+        <option model.bind="null">— select —</option>
+        <option repeat.for="key of knownAssetKeys" model.bind="key">${key}</option>
+      </select>
+    </label>
+
+    <div class="ctm-combine-preview">
+      <img if.bind="connectUrl" src.bind="connectUrl" class="ctm-combine-preview-img ctm-combine-preview-connect">
+      <img if.bind="baseUrl" src.bind="baseUrl" class="ctm-combine-preview-img ctm-combine-preview-base">
+    </div>
+
+    <div class="ctm-combine-form-actions">
+      <button click.trigger="startNew()" class="ctm-combine-action">New</button>
+      <button click.trigger="save()" disabled.bind="!name.trim() || !baseAssetKey || !connectAssetKey" class="ctm-combine-action ctm-combine-action-save">Save</button>
+    </div>
+  </div>
+</div>

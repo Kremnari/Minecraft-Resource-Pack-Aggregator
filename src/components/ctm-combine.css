@@ -1,0 +1,65 @@
+@reference "tailwindcss";
+
+.ctm-combine-root {
+  @apply flex gap-4 h-full;
+}
+
+.ctm-combine-list {
+  @apply w-48 flex-shrink-0 overflow-auto border-r border-gray-700 pr-2;
+}
+
+.ctm-combine-list-header {
+  @apply text-xs text-gray-400 uppercase mb-2;
+}
+
+.ctm-combine-empty {
+  @apply text-xs text-gray-500;
+}
+
+.ctm-combine-list-item {
+  @apply flex items-center justify-between gap-1 py-1 text-xs text-gray-200;
+}
+
+.ctm-combine-list-name {
+  @apply truncate;
+}
+
+.ctm-combine-form {
+  @apply flex-1 flex flex-col gap-3 overflow-auto;
+}
+
+.ctm-combine-field {
+  @apply flex flex-col gap-1 text-xs text-gray-300;
+}
+
+.ctm-combine-input, .ctm-combine-select {
+  @apply bg-gray-800 border border-gray-700 rounded px-2 py-1 text-gray-100 text-sm;
+}
+
+.ctm-combine-preview {
+  @apply relative w-40 h-40 border border-gray-700 rounded overflow-hidden flex-shrink-0;
+}
+
+.ctm-combine-preview-img {
+  @apply absolute inset-0 w-full h-full object-cover;
+}
+
+.ctm-combine-preview-base {
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.ctm-combine-form-actions {
+  @apply flex gap-2;
+}
+
+.ctm-combine-action {
+  @apply px-3 py-1 rounded text-xs bg-gray-800 text-gray-200 hover:bg-gray-700;
+}
+
+.ctm-combine-action-save {
+  @apply bg-blue-700 hover:bg-blue-600;
+}
+
+.ctm-combine-action-danger {
+  @apply text-red-400 hover:bg-red-900;
+}
