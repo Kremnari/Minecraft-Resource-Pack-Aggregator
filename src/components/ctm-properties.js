@@ -87,7 +87,7 @@ export class CtmProperties {
       // data matches the schema. (value-as-number.bind was considered, but
       // it turns an empty input into NaN rather than null/'', which breaks
       // validateCtmProperties's empty/untouched weight guard.)
-      renderLayer: this.form.renderLayer === '' ? '' : Number(this.form.renderLayer),
+      renderLayer: this.form.renderLayer === '' ? 0 : Number(this.form.renderLayer),
       weight: this.form.weight === '' || this.form.weight === null ? null : Number(this.form.weight)
     };
   }
