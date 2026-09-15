@@ -1,0 +1,93 @@
+@reference "tailwindcss";
+
+.ctm-props-root {
+  @apply flex flex-col h-full gap-2;
+}
+
+.ctm-props-tabs {
+  @apply flex gap-1 border-b border-gray-700 pb-1;
+}
+
+.ctm-props-tab {
+  @apply px-3 py-1 rounded text-xs text-gray-400 hover:text-gray-200 hover:bg-gray-800;
+}
+
+.ctm-props-tab-active {
+  @apply bg-gray-700 text-gray-100;
+}
+
+.ctm-props-placeholder {
+  @apply text-xs text-gray-500 p-4;
+}
+
+.ctm-props-custom {
+  @apply flex gap-4 flex-1 overflow-hidden;
+}
+
+.ctm-props-list {
+  @apply w-56 flex-shrink-0 overflow-auto border-r border-gray-700 pr-2;
+}
+
+.ctm-props-empty {
+  @apply text-xs text-gray-500;
+}
+
+.ctm-props-list-item {
+  @apply flex flex-col gap-0.5 py-1.5 border-b border-gray-800 text-xs;
+}
+
+.ctm-props-list-name {
+  @apply text-gray-100 font-medium;
+}
+
+.ctm-props-list-summary {
+  @apply text-gray-500;
+}
+
+.ctm-props-form {
+  @apply flex-1 overflow-auto flex flex-col gap-3 pr-2;
+}
+
+.ctm-props-field {
+  @apply flex flex-col gap-1 text-xs text-gray-300;
+}
+
+.ctm-props-input, .ctm-props-select, .ctm-props-textarea {
+  @apply bg-gray-800 border border-gray-700 rounded px-2 py-1 text-gray-100 text-sm;
+}
+
+.ctm-props-textarea {
+  @apply min-h-16 font-mono;
+}
+
+.ctm-props-error {
+  @apply text-red-400 text-xs;
+}
+
+.ctm-props-missing-ref {
+  @apply flex items-center gap-2 px-2 py-1 rounded bg-yellow-900/40 text-yellow-200 text-xs;
+}
+
+.ctm-props-missing-ref-value {
+  @apply font-mono truncate;
+}
+
+.ctm-props-missing-ref-note {
+  @apply flex-shrink-0 italic text-yellow-400;
+}
+
+.ctm-props-form-actions {
+  @apply flex gap-2 sticky bottom-0 bg-gray-900 pt-2;
+}
+
+.ctm-props-action {
+  @apply px-3 py-1 rounded text-xs bg-gray-800 text-gray-200 hover:bg-gray-700;
+}
+
+.ctm-props-action-save {
+  @apply bg-blue-700 hover:bg-blue-600 disabled:opacity-40 disabled:cursor-not-allowed;
+}
+
+.ctm-props-action-danger {
+  @apply text-red-400 hover:bg-red-900;
+}

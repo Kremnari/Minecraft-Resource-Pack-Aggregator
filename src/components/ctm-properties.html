@@ -1,0 +1,109 @@
+<div class="ctm-props-root">
+  <div class="ctm-props-tabs">
+    <button type="button" click.trigger="setList('custom')" class="ctm-props-tab ${activeList === 'custom' ? 'ctm-props-tab-active' : ''}">Custom</button>
+    <button type="button" click.trigger="setList('included')" class="ctm-props-tab ${activeList === 'included' ? 'ctm-props-tab-active' : ''}">Included</button>
+  </div>
+
+  <div if.bind="activeList === 'included'" class="ctm-props-placeholder">
+    Coming soon — select properties files already present in a scanned resource pack.
+  </div>
+
+  <div if.bind="activeList === 'custom'" class="ctm-props-custom">
+    <div class="ctm-props-list">
+      <div if.bind="!store.ctmProperties.length" class="ctm-props-empty">None yet</div>
+      <div repeat.for="entry of store.ctmProperties" class="ctm-props-list-item">
+        <div class="ctm-props-list-name">${entry.name}</div>
+        <div class="ctm-props-list-summary">${summaryFor(entry)}</div>
+        <button type="button" click.trigger="edit(entry)" class="ctm-props-action">Edit</button>
+        <button type="button" click.trigger="remove(entry.id)" class="ctm-props-action ctm-props-action-danger">Delete</button>
+      </div>
+    </div>
+
+    <div class="ctm-props-form">
+      <label class="ctm-props-field">
+        Name
+        <input type="text" value.bind="form.name" class="ctm-props-input">
+      </label>
+
+      <label class="ctm-props-field">
+        matchBlocks (one per line)
+        <textarea value.bind="matchBlocksText" class="ctm-props-textarea"></textarea>
+        <span if.bind="errorFor('matchBlocks')" class="ctm-props-error">${errorFor('matchBlocks')}</span>
+      </label>
+
+      <label class="ctm-props-field">
+        method
+        <select value.bind="form.method" class="ctm-props-select">
+          <option repeat.for="m of methodOptions" model.bind="m">${m}</option>
+        </select>
+      </label>
+
+      <label class="ctm-props-field">
+        connect
+        <select value.bind="form.connect" class="ctm-props-select">
+          <option repeat.for="c of connectOptions" model.bind="c">${c || '(none)'}</option>
+        </select>
+      </label>
+
+      <label class="ctm-props-field">
+        connectBlocks (one per line, required when connect = list)
+        <textarea value.bind="connectBlocksText" class="ctm-props-textarea"></textarea>
+        <span if.bind="errorFor('connectBlocks')" class="ctm-props-error">${errorFor('connectBlocks')}</span>
+      </label>
+
+      <label class="ctm-props-field">
+        connectMetadata
+        <input type="text" value.bind="form.connectMetadata" class="ctm-props-input" placeholder="e.g. 0-3">
+        <span if.bind="errorFor('connectMetadata')" class="ctm-props-error">${errorFor('connectMetadata')}</span>
+      </label>
+
+      <label class="ctm-props-field">
+        abuttingBlocks (one per line)
+        <textarea value.bind="abuttingBlocksText" class="ctm-props-textarea"></textarea>
+        <span if.bind="errorFor('abuttingBlocks')" class="ctm-props-error">${errorFor('abuttingBlocks')}</span>
+      </label>
+
+      <label class="ctm-props-field">
+        abuttingMetadata
+        <input type="text" value.bind="form.abuttingMetadata" class="ctm-props-input" placeholder="e.g. 0-3">
+        <span if.bind="errorFor('abuttingMetadata')" class="ctm-props-error">${errorFor('abuttingMetadata')}</span>
+      </label>
+
+      <label class="ctm-props-field">
+        renderLayer
+        <input type="number" min="0" step="1" value.bind="form.renderLayer" class="ctm-props-input">
+        <span if.bind="errorFor('renderLayer')" class="ctm-props-error">${errorFor('renderLayer')}</span>
+      </label>
+
+      <label class="ctm-props-field">
+        tiles
+        <input type="text" value.bind="form.tiles" class="ctm-props-input" placeholder="e.g. 0-4">
+        <span if.bind="errorFor('tiles')" class="ctm-props-error">${errorFor('tiles')}</span>
+      </label>
+
+      <label class="ctm-props-field">
+        weight
+        <input type="number" step="any" value.bind="form.weight" class="ctm-props-input">
+        <span if.bind="errorFor('weight')" class="ctm-props-error">${errorFor('weight')}</span>
+      </label>
+
+      <label class="ctm-props-field">
+        textureRef
+        <div if.bind="textureRefMissing" class="ctm-props-missing-ref">
+          <span class="ctm-props-missing-ref-value">${form.textureRef}</span>
+          <span class="ctm-props-missing-ref-note">referenced composite no longer exists</span>
+          <button type="button" click.trigger="clearTextureRef()" class="ctm-props-action">Clear</button>
+        </div>
+        <select value.bind="form.textureRef" class="ctm-props-select">
+          <option model.bind="null">(none)</option>
+          <option repeat.for="t of store.ctmTextures" model.bind="t.id">${t.name}</option>
+        </select>
+      </label>
+
+      <div class="ctm-props-form-actions">
+        <button type="button" click.trigger="startNew()" class="ctm-props-action">New</button>
+        <button type="button" click.trigger="save()" disabled.bind="errors.length" class="ctm-props-action ctm-props-action-save">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
