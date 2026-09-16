@@ -13,6 +13,7 @@
   <div if.bind="activeList === 'custom'" class="ctm-props-custom">
     <div class="ctm-props-list">
       <div if.bind="!store.ctmProperties.length" class="ctm-props-empty">None yet</div>
+
       <div repeat.for="entry of store.ctmProperties" class="ctm-props-list-item">
         <div class="ctm-props-list-name">${entry.name}</div>
         <div class="ctm-props-list-summary">${summaryFor(entry)}</div>
@@ -21,6 +22,7 @@
       </div>
     </div>
 
+    <div class="ctm-props-form-column">
     <div class="ctm-props-form">
       <label class="ctm-props-field">
         Name
@@ -98,6 +100,7 @@
         </div>
         <combo-box value.two-way="form.textureRef" data-list.bind="ctmTextureOptions" placeholder="search composites..."></combo-box>
       </label>
+    </div>
 
       <div class="ctm-props-form-actions">
         <button type="button" click.trigger="startNew()" class="ctm-props-action">New</button>

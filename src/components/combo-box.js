@@ -12,9 +12,11 @@ import { bindable } from 'aurelia';
  * matching `dataList` entry (e.g. a stale id) should do so themselves, the
  * same way a plain text input would require.
  *
- * Fires a bubbling native `change` event (matching a <select>'s semantics)
- * on selecting an item or on blur — not on every keystroke, so a consumer
- * driving an expensive operation off `change.trigger` isn't spammed.
+ * Fires a bubbling `CustomEvent('change', ...)` (matching a <select>'s
+ * semantics) on selecting an item, or on blur only if `value` actually
+ * changed since the field was focused — not on every keystroke, and not
+ * redundantly on every blur, so a consumer driving an expensive operation
+ * off `change.trigger` isn't spammed.
  */
 export class ComboBox {
   @bindable value = null;
@@ -24,6 +26,11 @@ export class ComboBox {
   filterText = '';
   open = false;
   highlightIndex = -1;
+
+  // Snapshot of `value` when the field was focused, so onBlur only fires
+  // `change` if it actually differs — mirroring a native input/select,
+  // which doesn't fire `change` on a blur that didn't change anything.
+  _valueAtFocus = null;
 
   // Captured via ref="rootEl" in the template — used to dispatch `change`
   // without guessing at an Aurelia DI token for the host element.
@@ -50,6 +57,11 @@ export class ComboBox {
     this._syncFilterTextFromValue();
   }
 
+  /** Refresh the displayed label if the option list changes after `value` was already set (e.g. a composite gets renamed while this field isn't focused). */
+  dataListChanged() {
+    this._syncFilterTextFromValue();
+  }
+
   _syncFilterTextFromValue() {
     const match = this.normalizedList.find(i => i.value === this.value);
     this.filterText = match ? match.label : (this.value ?? '');
@@ -58,6 +70,7 @@ export class ComboBox {
   onFocus() {
     this.open = true;
     this.highlightIndex = -1;
+    this._valueAtFocus = this.value;
   }
 
   onInput() {
@@ -68,7 +81,7 @@ export class ComboBox {
 
   onBlur() {
     this.open = false;
-    this._fireChange();
+    if (this.value !== this._valueAtFocus) this._fireChange();
   }
 
   onKeydown(event) {
@@ -97,6 +110,10 @@ export class ComboBox {
     this.filterText = item.label;
     this.open = false;
     this.highlightIndex = -1;
+    // Mark this commit as already accounted for, so the blur that follows
+    // a mousedown-selection (the input still loses focus right after)
+    // doesn't fire a second, redundant `change` for the same value.
+    this._valueAtFocus = this.value;
     this._fireChange();
   }
 

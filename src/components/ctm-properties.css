@@ -44,8 +44,19 @@
   @apply text-gray-500;
 }
 
+.ctm-props-form-column {
+  @apply flex-1 flex flex-col gap-2 overflow-hidden;
+}
+
+/*
+ * pb-48 (12rem) matches combo-box.css's .combo-box-dropdown max-h-48
+ * exactly — without it, the textureRef field's dropdown (position:
+ * absolute, relative to the field) gets clipped by this container's own
+ * overflow-auto when there's nothing below it to scroll past. If the
+ * dropdown's max-height ever changes, update this to match.
+ */
 .ctm-props-form {
-  @apply flex-1 overflow-auto flex flex-col gap-3 pr-2 pb-52;
+  @apply flex-1 overflow-auto flex flex-col gap-3 pr-2 pb-48;
 }
 
 .ctm-props-field {
@@ -76,8 +87,15 @@
   @apply flex-shrink-0 italic text-yellow-400;
 }
 
+/*
+ * A true flex sibling of .ctm-props-form (not `position: sticky` inside
+ * it) — sticky-within-a-scroll-container only pins visually, it doesn't
+ * reserve space, so it ended up overlapping the last field (textureRef)
+ * while scrolling. As a real sibling outside the scrollable area, New/
+ * Save stay permanently visible with zero overlap and no z-index tricks.
+ */
 .ctm-props-form-actions {
-  @apply flex gap-2 mt-2;
+  @apply flex gap-2 flex-shrink-0 pt-2 border-t border-gray-700;
 }
 
 .ctm-props-action {
