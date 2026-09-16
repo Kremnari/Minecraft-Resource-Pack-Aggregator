@@ -1,0 +1,19 @@
+<div class="combo-box-root" ref="rootEl">
+  <input type="text"
+    value.bind="filterText"
+    placeholder.bind="placeholder"
+    input.trigger="onInput()"
+    focus.trigger="onFocus()"
+    blur.trigger="onBlur()"
+    keydown.trigger="onKeydown($event)"
+    class="combo-box-input"
+    autocomplete="off">
+
+  <ul if.bind="open && filteredList.length" class="combo-box-dropdown">
+    <li repeat.for="item of filteredList"
+      mousedown.trigger="selectItem(item, $event)"
+      class="combo-box-item ${$index === highlightIndex ? 'combo-box-item-highlighted' : ''}">
+      ${item.label}
+    </li>
+  </ul>
+</div>

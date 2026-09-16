@@ -32,7 +32,7 @@
   @apply flex flex-col gap-1 text-xs text-gray-300;
 }
 
-.ctm-combine-input, .ctm-combine-select {
+.ctm-combine-input {
   @apply bg-gray-800 border border-gray-700 rounded px-2 py-1 text-gray-100 text-sm;
 }
 
@@ -62,16 +62,4 @@
 
 .ctm-combine-action-danger {
   @apply text-red-400 hover:bg-red-900;
-}
-
-.ctm-combine-missing-key {
-  @apply flex items-center gap-2 px-2 py-1 rounded bg-yellow-900/40 text-yellow-200 text-xs;
-}
-
-.ctm-combine-missing-key-value {
-  @apply font-mono truncate;
-}
-
-.ctm-combine-missing-key-note {
-  @apply flex-shrink-0 italic text-yellow-400;
 }

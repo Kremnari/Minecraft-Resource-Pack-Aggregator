@@ -49,22 +49,6 @@ export class CtmCombine {
     return [...keys].sort();
   }
 
-  /**
-   * True when a stored key (from a saved composite) isn't among the
-   * currently-known asset keys — e.g. its backing mod jar was removed, or
-   * mods haven't been rescanned yet. The <select> structurally can't
-   * represent a value with no matching <option>, so the template falls
-   * back to showing the raw key as plain text in this case, without
-   * discarding it.
-   */
-  get baseKeyMissing() {
-    return !!this.baseAssetKey && !this.knownAssetKeys.includes(this.baseAssetKey);
-  }
-
-  get connectKeyMissing() {
-    return !!this.connectAssetKey && !this.knownAssetKeys.includes(this.connectAssetKey);
-  }
-
   async onBaseChange() {
     const tick = ++this._baseLoadTick;
     const url = await this._loadPreviewUrl(this.baseAssetKey);

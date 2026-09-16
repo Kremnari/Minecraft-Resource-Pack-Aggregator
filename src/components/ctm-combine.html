@@ -1,3 +1,5 @@
+<import from="./combo-box">
+
 <div class="ctm-combine-root">
   <div class="ctm-combine-list">
     <div class="ctm-combine-list-header">Saved composites</div>
@@ -17,26 +19,12 @@
 
     <label class="ctm-combine-field">
       Base texture
-      <div if.bind="baseKeyMissing" class="ctm-combine-missing-key">
-        <span class="ctm-combine-missing-key-value">${baseAssetKey}</span>
-        <span class="ctm-combine-missing-key-note">texture not currently available</span>
-      </div>
-      <select value.bind="baseAssetKey" change.trigger="onBaseChange()" class="ctm-combine-select">
-        <option model.bind="null">— select —</option>
-        <option repeat.for="key of knownAssetKeys" model.bind="key">${key}</option>
-      </select>
+      <combo-box value.two-way="baseAssetKey" data-list.bind="knownAssetKeys" change.trigger="onBaseChange()" placeholder="modid:folder/.../texture_name"></combo-box>
     </label>
 
     <label class="ctm-combine-field">
       Connect texture
-      <div if.bind="connectKeyMissing" class="ctm-combine-missing-key">
-        <span class="ctm-combine-missing-key-value">${connectAssetKey}</span>
-        <span class="ctm-combine-missing-key-note">texture not currently available</span>
-      </div>
-      <select value.bind="connectAssetKey" change.trigger="onConnectChange()" class="ctm-combine-select">
-        <option model.bind="null">— select —</option>
-        <option repeat.for="key of knownAssetKeys" model.bind="key">${key}</option>
-      </select>
+      <combo-box value.two-way="connectAssetKey" data-list.bind="knownAssetKeys" change.trigger="onConnectChange()" placeholder="modid:folder/.../texture_name"></combo-box>
     </label>
 
     <div class="ctm-combine-preview">

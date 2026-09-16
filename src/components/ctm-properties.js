@@ -55,6 +55,11 @@ export class CtmProperties {
     return !!this.form.textureRef && !this.store.ctmTextures.some(t => t.id === this.form.textureRef);
   }
 
+  /** { value, label } pairs for combo-box's data-list — id is the stored value, name is what's typed/shown. */
+  get ctmTextureOptions() {
+    return this.store.ctmTextures.map(t => ({ value: t.id, label: t.name }));
+  }
+
   errorFor(field) {
     return this.errors.find(e => e.field === field)?.message ?? null;
   }

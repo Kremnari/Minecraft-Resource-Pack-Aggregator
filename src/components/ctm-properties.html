@@ -1,3 +1,5 @@
+<import from="./combo-box">
+
 <div class="ctm-props-root">
   <div class="ctm-props-tabs">
     <button type="button" click.trigger="setList('custom')" class="ctm-props-tab ${activeList === 'custom' ? 'ctm-props-tab-active' : ''}">Custom</button>
@@ -94,10 +96,7 @@
           <span class="ctm-props-missing-ref-note">referenced composite no longer exists</span>
           <button type="button" click.trigger="clearTextureRef()" class="ctm-props-action">Clear</button>
         </div>
-        <select value.bind="form.textureRef" class="ctm-props-select">
-          <option model.bind="null">(none)</option>
-          <option repeat.for="t of store.ctmTextures" model.bind="t.id">${t.name}</option>
-        </select>
+        <combo-box value.two-way="form.textureRef" data-list.bind="ctmTextureOptions" placeholder="search composites..."></combo-box>
       </label>
 
       <div class="ctm-props-form-actions">
